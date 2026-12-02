@@ -1,0 +1,4 @@
+Takım adı: TONY
+Canlı URL: 
+Repo: 
+Tek cümle: TONY, e-ticaret kategori yöneticisine bir ürün linkinden onaylanabilir bir Satış Kiti çıkarır: ürünün piyasada nerede durduğunu, müşterinin neden vazgeçtiğini ve ürün sayfasının nasıl daha çok satacağını, her içgörüsü kaynağıyla birlikte gösterir.

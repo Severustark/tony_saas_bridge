@@ -4,7 +4,8 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file=.env server.js",
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
     "probe": "node --env-file=.env scripts/probe.js"
   },
   "engines": {

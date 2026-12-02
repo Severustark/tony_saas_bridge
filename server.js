@@ -1,5 +1,6 @@
 import express from 'express';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { call3, checkModel } from './src/wiro.js';
 import * as pipeline from './src/pipeline.js';
@@ -8,7 +9,7 @@ import { cleanActions, detect } from './src/opportunity.js';
 import * as cms from './src/cms.js';
 
 const ROOT = import.meta.dirname;
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT || 3000;
 const LIMIT = Number(process.env.RATE_LIMIT_PER_HOUR) || 10;
 const HOUR = 3_600_000;
 
@@ -16,7 +17,10 @@ const jobs = new Map();
 const hits = new Map();
 const app = express();
 
-if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
+for (const dir of ['data', 'media']) mkdirSync(path.join(ROOT, dir), { recursive: true });
+
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+app.get('/healthz', (req, res) => res.type('text').send('ok'));
 app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(ROOT, 'public')));
 app.use('/media', express.static(path.join(ROOT, 'media')));
@@ -160,4 +164,4 @@ try {
 } catch (e) {
   console.warn('checkModel:', e.message);
 }
-app.listen(PORT, () => console.log(`TONY http://localhost:${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`TONY http://localhost:${PORT}`));

@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: tony
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CACHE_TTL_MIN
+        value: "0"
+      - key: RATE_LIMIT_PER_HOUR
+        value: "10"
+      - key: FAL_ENABLED
+        value: "true"
+      - key: WIRO_BASE_URL
+        value: https://llm.wiro.ai/v1
+      - key: WIRO_MODEL
+        value: openai/gpt-5-4-mini
+      - key: WIRO_REASONING_EFFORT
+        value: low
+      - key: FAL_IMAGE_MODEL
+        value: fal-ai/nano-banana/edit
+      - key: FAL_VIDEO_MODEL
+        value: fal-ai/kling-video/v2.1/standard/image-to-video
+      - key: FAL_VIDEO_DURATION
+        value: "5"
+      - key: SCRAPEDO_TOKEN
+        sync: false
+      - key: WIRO_API_KEY
+        sync: false
+      - key: FAL_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false

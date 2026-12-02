@@ -7,5 +7,12 @@
     "start": "node --env-file=.env server.js",
     "probe": "node --env-file=.env scripts/probe.js"
   },
-  "engines": { "node": ">=26" }
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@fal-ai/client": "^1.11.0",
+    "cheerio": "^1.2.0",
+    "express": "^5.3.0"
+  }
 }

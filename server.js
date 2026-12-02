@@ -93,7 +93,7 @@ function loadActions(job) {
     try {
       if (job.signals.length) job.actionTries = (job.actionTries ?? 0) + 1;
       const raw = job.signals.length ? await call3(job.signals, job.product, job.copy) : null;
-      job.actions = cleanActions(raw, job.signals);
+      job.actions = pipeline.cleanActions(cleanActions(raw, job.signals), job);
     } catch (e) {
       console.error(`[${job.id}] call3:`, e.message);
     } finally {

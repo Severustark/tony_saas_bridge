@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { scrape } from './scrape.js';
 import { call1, call2 } from './wiro.js';
 import * as fal from './fal.js';
+import { matchedRivals, toNum } from './behavior.js';
 
 const RIVALS = [
   ['trendyol.com', (q) => `https://www.trendyol.com/sr?q=${q}`],
@@ -23,7 +24,7 @@ async function step(job, name, sourceUrl, fn) {
     return out;
   } catch (e) {
     entry.status = 'error';
-    entry.error = String(e.message).slice(0, 200);
+    entry.error = String(e.message).slice(0, 120);
     console.error(`[${job.id}] ${name}:`, e.message);
     throw e;
   } finally {
@@ -144,6 +145,66 @@ async function runMedia(job, originImg, scene, rivals) {
   }
 }
 
+const WORD_UNITS = 'gün|hafta|ay|y[ıi]l|saat|dakika|saniye|litre|gram|watt|volt|metre|metrekare|[iİ]nç|inch|derece|adet|parça|kişi|devir|kademe|program|mod|lümen|kat|bar';
+const SYMBOL_UNITS = 'k?pa|lt?|ml|cl|gr?|[km]g|k?wh?|v|m?ah?|[kmg]?hz|dba?|[mck]?m|m[²³23]|[kmgt]b|mp|rpm|dk|sn|lm|nit|fps|°c?|k|tl|₺';
+const SUFFIX = String.raw`(?:l[ıiuü][kğ]?\p{L}*|l[ae]r\p{L}*|[dt][ae]n?|[ynm]?[aeıiuü])?`;
+const NUM = String.raw`\d+(?:[.,]\d+)*`;
+const CLAIM_RE = new RegExp(String.raw`%\s*(${NUM})|(?<!\d|\d[.,])(${NUM})[\s-]*(?:(%)|(?:(${WORD_UNITS})${SUFFIX}|(${SYMBOL_UNITS}))(?![\p{L}\d²³]))`, 'giu');
+const ALIAS = {
+  lt: 'l', litre: 'l', gr: 'g', gram: 'g', watt: 'w', volt: 'v', metre: 'm', metrekare: 'm2', 'm²': 'm2', 'm³': 'm3',
+  inch: 'inç', dakika: 'dk', saniye: 'sn', lümen: 'lm', derece: '°', '°c': '°', dba: 'db', devir: 'rpm', yil: 'yıl', '₺': 'tl',
+};
+
+function claims(text) {
+  return [...text.matchAll(CLAIM_RE)].map((m) => {
+    const unit = (m[1] ? '%' : m[3] ?? m[4] ?? m[5]).toLowerCase().replace(/\p{M}/gu, '');
+    return { raw: m[0].trim(), key: `${toNum(m[1] ?? m[2])}|${ALIAS[unit] ?? unit}` };
+  });
+}
+
+export function factCheck(text, job) {
+  if (typeof text !== 'string' || !text) return text;
+  const p = job.product ?? {};
+  const source = [p.specs ?? [], `${p.price} TL`, job.factText ?? ''].flat().join('\n')
+    .replace(/(?<=\p{Ll})(?=\p{Lu}\p{Ll}{2})/gu, ' ')
+    .replace(/(\d)\s*(?:''|["″”])/g, '$1 inç ');
+  const known = new Set(claims(source).map((c) => c.key));
+  const bad = [];
+  const kept = text.split(/(?<=[.!?…]\s+|\n)/u).filter((sentence) => {
+    const missing = claims(sentence).filter((c) => !known.has(c.key));
+    bad.push(...missing.map((c) => `doğrulanamadı: ${c.raw}`));
+    return !missing.length;
+  });
+  if (!bad.length) return text;
+  job.copy ??= {};
+  const prev = [job.copy.check ?? []].flat().filter((c) => c && c !== 'yok');
+  job.copy.check = [...new Set([...prev, ...bad])];
+  return kept.join('').trim();
+}
+
+export function cleanActions(actions, job) {
+  const min = matchedRivals(job)[0]?.price;
+  const same = (a, b) => JSON.stringify(a ?? '').replace(/^"\s*|\s*"$/g, '') === JSON.stringify(b ?? '').replace(/^"\s*|\s*"$/g, '');
+  return (Array.isArray(actions) ? actions : []).flatMap((a) => {
+    if (!a?.change || !Array.isArray(a.evidence) || !a.evidence.length) return [];
+    const { from } = a.change;
+    let { to } = a.change;
+    let { why } = a;
+    if (a.type === 'price') {
+      const price = toNum(to);
+      if (price != null && min != null && price < min) {
+        to = min;
+        why = [why, 'rakip en düşük fiyatla eşitlendi'].filter(Boolean).join(' — ');
+      }
+      if (toNum(to) != null && toNum(to) === toNum(from)) return [];
+    } else {
+      to = Array.isArray(to) ? to.map((t) => factCheck(t, job)).filter(Boolean) : factCheck(to, job);
+    }
+    if (to == null || to === '' || (Array.isArray(to) && !to.length) || same(from, to)) return [];
+    return [{ ...a, why, change: { ...a.change, to } }];
+  });
+}
+
 export async function run(job) {
   const { url } = job;
   try {
@@ -178,6 +239,9 @@ export async function run(job) {
     job.market = { m: two.m ?? [], range: two.range ?? null };
     job.voice = { plus: two.plus ?? [], minus: two.minus ?? [], faq: two.faq ?? [], note: two.note ?? null };
     job.copy = { ...two.copy, check: two.check ?? null };
+    job.factText = [slug, origin?.title, origin?.text, JSON.stringify(origin?.jsonld ?? ''), reviews?.text].filter(Boolean).join(' ; ');
+    job.copy.short = factCheck(job.copy.short, job);
+    if (job.copy.faqA) job.copy.faqA = { ...job.copy.faqA, a: factCheck(job.copy.faqA.a, job) };
     job.fix = two.fix ?? [];
     job.status = 'done';
   } catch (e) {

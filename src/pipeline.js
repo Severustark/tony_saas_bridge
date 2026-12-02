@@ -6,8 +6,8 @@ import * as fal from './fal.js';
 const RIVALS = [
   ['trendyol.com', (q) => `https://www.trendyol.com/sr?q=${q}`],
   ['amazon.com.tr', (q) => `https://www.amazon.com.tr/s?k=${q}`],
-  ['n11.com', (q) => `https://www.n11.com/arama?q=${q}`],
   ['hepsiburada.com', (q) => `https://www.hepsiburada.com/ara?q=${q}`],
+  ['n11.com', (q) => `https://www.n11.com/arama?q=${q}`],
 ];
 const SKIP_SEG = new Set(['dp', 'gp', 'p', 'tr', 'product', 'products', 'urun', 'urunler']);
 const POLL_MS = 3000;
@@ -23,6 +23,7 @@ async function step(job, name, sourceUrl, fn) {
     return out;
   } catch (e) {
     entry.status = 'error';
+    entry.error = String(e.message).slice(0, 200);
     console.error(`[${job.id}] ${name}:`, e.message);
     throw e;
   } finally {
@@ -67,26 +68,25 @@ function reviewsUrl(url) {
   const u = new URL(url);
   const on = (d) => u.hostname === d || u.hostname.endsWith(`.${d}`);
   const base = u.origin + u.pathname.replace(/\/+$/, '');
-  if (on('trendyol.com')) return base.endsWith('/yorumlar') ? base : `${base}/yorumlar`;
+  if (on('trendyol.com')) return base.replace(/\/yorumlar$/, '');
   if (on('hepsiburada.com')) {
     if (!base.includes('-pm-')) return null;
     return base.includes('-yorumlari-pm-') ? base : base.replace('-pm-', '-yorumlari-pm-');
   }
   if (on('amazon.com.tr')) {
     const asin = u.pathname.match(/\/(?:dp|gp\/product|product-reviews)\/([A-Z0-9]{10})(?:\/|$)/i)?.[1];
-    return asin ? `https://www.amazon.com.tr/product-reviews/${asin}` : null;
+    return asin ? `https://www.amazon.com.tr/dp/${asin}` : null;
   }
   return null;
 }
 
-// Yorum sayfasında fiyat olmayabilir; scrape ok:false dese de yeterli metin varsa kullanılır.
 function reviewsStep(job) {
   const url = reviewsUrl(job.url);
   if (!url) return null;
   return step(job, 'yorumlar', url, async (entry) => {
-    const r = await scrape(url, { type: 'product' });
+    const r = await scrape(url, { type: 'reviews' });
     entry.cost = r.cost;
-    if (!r.ok && (r.text ?? '').length <= 1500) throw new Error('yorum sayfası okunamadı');
+    if (!r.ok) throw new Error('yorum sayfası okunamadı');
     return { url, text: r.text };
   }).catch(() => null);
 }
@@ -100,7 +100,7 @@ async function waitFal(kind, requestId) {
       if (s.status === 'done') return s;
       fails = 0;
     } catch (e) {
-      if (++fails >= 3) throw e;
+      if (e.final || ++fails >= 3) throw e;
     }
     await sleep(POLL_MS);
   }
@@ -109,9 +109,16 @@ async function waitFal(kind, requestId) {
 
 function falStep(job, kind, sourceUrl, start) {
   return step(job, `fal-${kind}`, sourceUrl, async (entry) => {
-    const requestId = await start();
-    job.fal = { ...job.fal, [kind]: requestId };
-    const r = await waitFal(kind, requestId);
+    const attempt = async () => {
+      const requestId = await start();
+      job.fal = { ...job.fal, [kind]: requestId };
+      return waitFal(kind, requestId);
+    };
+    const r = await attempt().catch((e) => {
+      if (kind !== 'image' || !e.final) throw e;
+      console.error(`[${job.id}] fal-image tekrar deneniyor:`, e.message);
+      return attempt();
+    });
     entry.cost = r.mock ? 0 : Number(process.env[`FAL_${kind.toUpperCase()}_COST`]) || null;
     if (r.mock) return { remote: r.url, url: r.url };
     const url = await fal.download(r.url, job.id, kind).catch(() => r.url);
@@ -127,10 +134,10 @@ async function runMedia(job, originImg, scene, rivals) {
       job.video = { status: 'skipped', url: null };
       return;
     }
-    const image = await falStep(job, 'image', img, () => fal.startImage(img, scene));
+    const image = await falStep(job, 'image', img, () => fal.startImage(img, scene, job.falMock));
     job.image = image.url;
     job.video = { status: 'running', url: null };
-    const video = await falStep(job, 'video', image.url, () => fal.startVideo(image.remote));
+    const video = await falStep(job, 'video', image.url, () => fal.startVideo(image.remote, job.falMock));
     job.video = { status: 'done', url: video.url };
   } catch {
     job.video = { status: 'error', url: null };

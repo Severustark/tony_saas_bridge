@@ -15,8 +15,8 @@ function model(kind) {
   return m;
 }
 
-async function submit(kind, input, mockUrl) {
-  if (!enabled()) {
+async function submit(kind, input, mockUrl, mock) {
+  if (mock || !enabled()) {
     const id = `mock-${kind}-${crypto.randomUUID()}`;
     mocks.set(id, mockUrl);
     return id;
@@ -25,12 +25,12 @@ async function submit(kind, input, mockUrl) {
   return request_id;
 }
 
-export function startImage(imageUrl, scene) {
-  return submit('image', { image_urls: [imageUrl], prompt: (scene || '') + IMAGE_STYLE, num_images: 1, aspect_ratio: '4:5' }, imageUrl);
+export function startImage(imageUrl, scene, mock) {
+  return submit('image', { image_urls: [imageUrl], prompt: (scene || '') + IMAGE_STYLE, num_images: 1, aspect_ratio: '4:5' }, imageUrl, mock);
 }
 
-export function startVideo(imageUrl) {
-  return submit('video', { image_url: imageUrl, prompt: VIDEO_PROMPT, duration: process.env.FAL_VIDEO_DURATION || '6' }, null);
+export function startVideo(imageUrl, mock) {
+  return submit('video', { image_url: imageUrl, prompt: VIDEO_PROMPT, duration: process.env.FAL_VIDEO_DURATION || '6' }, null, mock);
 }
 
 // → { status: 'queued' | 'running' | 'done', url, mock? }
@@ -43,7 +43,11 @@ export async function status(kind, requestId) {
   const m = model(kind);
   const s = await fal.queue.status(m, { requestId, logs: false });
   if (s.status !== 'COMPLETED') return { status: s.status === 'IN_QUEUE' ? 'queued' : 'running', url: null };
-  const { data } = await fal.queue.result(m, { requestId });
+  const { data } = await fal.queue.result(m, { requestId }).catch((e) => {
+    const d = e.body?.detail;
+    const why = Array.isArray(d) ? d.map((x) => x.msg || x.type).join('; ') : d;
+    throw Object.assign(new Error(`fal ${kind}: ${why || e.message}`), { final: true });
+  });
   const url = kind === 'image' ? data?.images?.[0]?.url : data?.video?.url || data?.url;
   if (!url) throw new Error(`fal ${kind} çıktısı boş`);
   return { status: 'done', url };

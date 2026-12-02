@@ -1,8 +1,11 @@
 import express from 'express';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
-import { checkModel } from './src/wiro.js';
+import { call3, checkModel } from './src/wiro.js';
 import * as pipeline from './src/pipeline.js';
+import { simulate } from './src/behavior.js';
+import { cleanActions, detect } from './src/opportunity.js';
+import * as cms from './src/cms.js';
 
 const ROOT = import.meta.dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -58,7 +61,7 @@ app.post('/api/kit', (req, res, next) => {
   next();
 }, rateLimit, (req, res) => {
   const job = {
-    id: randomUUID(), url: req.kitUrl, status: 'running', trace: [],
+    id: randomUUID(), url: req.kitUrl, falMock: req.body.fal === false, status: 'running', trace: [],
     product: null, market: null, voice: null, copy: null, fix: null,
     image: null, video: { status: 'pending', url: null }, approved: {},
   };
@@ -84,7 +87,67 @@ app.post('/api/kit/:id/approve', admin, findJob, (req, res) => {
   res.json({ approved: req.job.approved });
 });
 
-app.get('/kit/:id', (req, res) => res.sendFile('index.html', { root: path.join(ROOT, 'public') }));
+function loadActions(job) {
+  if (job.actions || job.actionTries >= 2) return null;
+  job.actionsPending ??= (async () => {
+    try {
+      if (job.signals.length) job.actionTries = (job.actionTries ?? 0) + 1;
+      const raw = job.signals.length ? await call3(job.signals, job.product, job.copy) : null;
+      job.actions = cleanActions(raw, job.signals);
+    } catch (e) {
+      console.error(`[${job.id}] call3:`, e.message);
+    } finally {
+      job.actionsPending = null;
+    }
+  })();
+  return job.actionsPending;
+}
+
+app.get('/api/kit/:id/live', findJob, async (req, res, next) => {
+  const { job } = req;
+  if (job.status !== 'done') return res.status(409).json({ error: 'Kit henüz hazır değil' });
+  try {
+    job.behavior ??= simulate(job, job.id);
+    job.signals ??= detect(job, job.behavior);
+    await loadActions(job);
+    res.json({
+      behavior: job.behavior, signals: job.signals, actions: job.actions ?? [], applied: job.applied ?? [],
+      simulated: true, ...(job.actions ? {} : { actionsError: 'Aksiyonlar üretilemedi' }),
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.post('/api/kit/:id/actions/:aid/approve', admin, findJob, async (req, res, next) => {
+  const { job } = req;
+  const action = job.actions?.find((a) => a.id === req.params.aid);
+  if (!action) return res.status(404).json({ error: 'Aksiyon bulunamadı' });
+  job.approving ??= new Set();
+  if (job.approving.has(action.id)) return res.status(409).json({ error: 'Aksiyon zaten onaylandı' });
+  job.approving.add(action.id);
+  try {
+    const { mode, payload } = await cms.push(job, action);
+    const entry = { actionId: action.id, title: action.title, type: action.type, mode, payload, result: cms.measure(job, action) };
+    (job.applied ??= []).push(entry);
+    res.json({ entry, applied: job.applied });
+  } catch (e) {
+    job.approving.delete(action.id);
+    next(e);
+  }
+});
+
+app.get('/api/kit/:id/export', findJob, async (req, res, next) => {
+  try {
+    const items = await cms.readExport(req.job.id);
+    if (!items.length) return res.status(404).json({ error: 'Henüz onaylanmış aksiyon yok' });
+    res.attachment('cms_export.json').json(items);
+  } catch (e) {
+    next(e);
+  }
+});
+
+app.get('/kit/:id',(req, res) => res.sendFile('index.html', { root: path.join(ROOT, 'public') }));
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);

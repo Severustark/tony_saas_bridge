@@ -12,8 +12,10 @@ const HOST_LEVELS = {
     { render: 'true', super: 'true', geoCode: 'tr' },
   ],
 };
-const LIMITS = { product: 10000, search: 3000 };
+const LIMITS = { product: 10000, reviews: 10000, search: 3000 };
 const BLOCK_RE = /captcha|are you a robot|robot olmad|access denied|erişim engellendi/i;
+const LOGIN_RE = /giriş yap|oturum aç|\bsign[ -]?in\b|\blog ?in\b/i;
+const REVIEW_SEL = '[data-hook="review-body"],[class*="single-review-text-container"],[itemprop="reviewBody"]';
 const PRICE_RE = /\d[\d.,]*\s?(TL|₺)/i;
 const AUTHOR_SEL = [
   '[itemprop="author"]', '[itemprop="reviewedBy"]', '[rel="author"]',
@@ -22,6 +24,7 @@ const AUTHOR_SEL = [
   '[class*="avatar"]', '[class*="nickname"]', '[class*="commenter"]', '[class*="review-user"]',
 ].join(',');
 const CARD_SEL = '[class*="product"],[class*="prd"],[class*="p-card"],[data-component-type="s-search-result"],[class*="item-card"]';
+const RESULT_SEL = '[data-component-type="s-search-result"],li[class*="productListContent"],a.product-card';
 const DROP_KEYS = new Set(['author', 'reviewer', 'creator', 'reviewedBy', 'publisher']);
 
 const domainLevel = new Map();
@@ -57,6 +60,15 @@ function findName(node) {
   return false;
 }
 
+function reviewBodies(node, out = new Set()) {
+  if (Array.isArray(node)) node.forEach((n) => reviewBodies(n, out));
+  else if (node && typeof node === 'object') {
+    if (typeof node.reviewBody === 'string' && node.reviewBody.trim()) out.add(node.reviewBody.replace(/\s+/g, ' ').trim());
+    Object.values(node).forEach((n) => reviewBodies(n, out));
+  }
+  return out;
+}
+
 function extract(html, type) {
   const $ = cheerio.load(html);
   const jsonld = [];
@@ -75,18 +87,32 @@ function extract(html, type) {
   $(AUTHOR_SEL).remove();
   $('script, style, svg, noscript, header, footer, nav, iframe').remove();
   const full = $('body').text().replace(/\s+/g, ' ').trim();
+  const reviews = type === 'reviews' ? reviewBodies(clean) : new Set();
+  if (type === 'reviews') {
+    $(REVIEW_SEL).each((_, el) => {
+      const t = $(el).text().replace(/\s+/g, ' ').trim();
+      if (t) reviews.add(t);
+    });
+  }
+  const cards = type === 'search'
+    ? $(RESULT_SEL).toArray().map((el) => $(el).text().replace(/\s+/g, ' ').trim().slice(0, 400)).filter((t) => PRICE_RE.test(t))
+    : [];
+  const items = reviews.size ? [...reviews] : cards;
+  const body = items.length ? items.map((t, i) => `[${i + 1}] ${t}`).join('\n') : full;
   const hasPrice = findPrice(clean) || PRICE_RE.test(full);
   const hasName = !!(findName(clean) || ogTitle || h1);
   const hasCard = type === 'search' ? $(CARD_SEL).length >= 1 : true;
   return {
     title, ogImage, jsonld: clean, fullLen: full.length, hasPrice, hasName, hasCard,
-    text: full.slice(0, LIMITS[type] ?? LIMITS.product),
-    blocked: BLOCK_RE.test(`${title} ${full.slice(0, 800)}`) || (full.length < 4000 && BLOCK_RE.test(full)),
+    text: body.slice(0, LIMITS[type] ?? LIMITS.product),
+    blocked: (type === 'reviews' && LOGIN_RE.test(title)) || BLOCK_RE.test(`${title} ${full.slice(0, 800)}`) || (full.length < 4000 && BLOCK_RE.test(full)),
   };
 }
 
 function judge(x, type) {
-  if (x.fullLen <= 1500 || x.blocked || !x.hasPrice) return false;
+  if (x.fullLen <= 1500 || x.blocked) return false;
+  if (type === 'reviews') return true;
+  if (!x.hasPrice) return false;
   return type === 'search' ? x.hasCard : x.hasName;
 }
 

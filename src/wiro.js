@@ -4,13 +4,16 @@ const MODEL = () => (process.env.WIRO_MODEL || '').toLowerCase();
 const SYS1 = `Türkçe e-ticaret sayfasından YALNIZCA JSON çıkar. Uydurma; yoksa null. Kişi adı/kullanıcı adı yazma.
 Şema: {"p":{"name","brand","model","price","cur","stock","rating","rc","specs":[str≤8],"img"},
 "rv":[str≤25, kısa yorum özü],"qa":[{"q","a"}≤8],"sq":"marka+model arama sorgusu",
-"scene":"ürünü DEĞİŞTİRMEDEN gerçekçi kullanım sahnesi, İngilizce, ≤35 kelime, yorumlarda en çok övülen kullanım anına göre"}`;
+"scene":"İngilizce, ≤40 kelime. Ürünün kategorisine uygun TEK premium ortam ve yorumlarda en çok övülen kullanım bağlamı. Kalabalık, aile, çocuk, poz veren insan YOK; gerekirse sadece eller. Sade, düzenli, tek renk paleti (mermer/ahşap tezgah, minimal masa, banyo rafı). Sadece sahneyi tarif et."}`;
 
-const SYS2 = `Sadece JSON. Uydurma. Her madde kaynak URL'si taşır. Metin yalnızca specs'teki özellikleri kullanır.
+const SYS2 = `Sadece JSON. Uydurma. Her madde kaynak URL'si taşır. copy metni yalnızca specs'teki özellikleri kullanır. Kişi adı/kullanıcı adı yazma.
+plus/minus/faq SADECE REVIEWS, RV ve QA'dan üretilir, specs'ten ASLA. n = maddenin kaç yorumda geçtiği (say, tahmin etme).
+fix: her şikâyet/soru için ürün sayfasına konacak somut içerik aksiyonu (SSS cevabı, başlık vurgusu veya görsel sahnesi).
+Yorum yoksa plus, minus, faq boş dizi ve note:"yorum bulunamadı"; varsa note:null.
 Şema: {"m":[{"site","url","price","stock","match":bool}],"range":{"min","max","pos":"ucuz|orta|pahalı"},
-"plus":[{"t","n","src"}×3],"minus":[{"t","n","src"}×3],"faq":[{"q","src"}≤5],
+"plus":[{"t","n","src"}≤3],"minus":[{"t","n","src"}≤3],"faq":[{"q","n","src"}≤5],"note":str|null,
 "copy":{"title":≤90kr,"short":≤300kr,"faqA":{"q","a"}},
-"fix":[{"issue","action"}≤3],"check":"metinde specs dışı iddia var mı: yok|liste"}`;
+"fix":[{"issue","action"}≤8],"check":"metinde specs dışı iddia var mı: yok|liste"}`;
 
 function splitModel() {
   const id = MODEL();
@@ -47,7 +50,7 @@ async function request(system, user, maxTokens) {
     temperature: 0.2,
     max_completion_tokens: maxTokens,
   };
-  if (process.env.WIRO_REASONING_EFFORT) body.reasoning_effort = process.env.WIRO_REASONING_EFFORT;
+  body.reasoning_effort = process.env.WIRO_REASONING_EFFORT || 'low';
   const res = await fetch(`${BASE()}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: auth() },
@@ -68,7 +71,7 @@ export async function wiroLLM(system, user, maxTokens = 1200) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const { content, finish } = await request(system, user, tokens);
     if (finish === 'length' && !content.trim()) {
-      tokens = Math.ceil(tokens * 1.5);
+      tokens *= 2;
       lastErr = new Error('Wiro: yanıt token sınırında kesildi');
       continue;
     }
@@ -76,7 +79,7 @@ export async function wiroLLM(system, user, maxTokens = 1200) {
       return JSON.parse(content);
     } catch (e) {
       lastErr = new Error(`Wiro: JSON parse hatası (${finish})`);
-      if (finish === 'length') tokens = Math.ceil(tokens * 1.5);
+      if (finish === 'length') tokens *= 2;
     }
   }
   throw lastErr;
@@ -84,10 +87,10 @@ export async function wiroLLM(system, user, maxTokens = 1200) {
 
 export function call1({ url, jsonld, ogTitle, ogImage, text }) {
   const user = `URL:${url}\nJSONLD:${typeof jsonld === 'string' ? jsonld : JSON.stringify(jsonld ?? null)}\nOG:${ogTitle ?? ''} ${ogImage ?? ''}\nTEXT:${text ?? ''}`;
-  return wiroLLM(SYS1, user, 1200);
+  return wiroLLM(SYS1, user, 2500);
 }
 
-export function call2({ p, rv, qa, url, comp1, comp2 }) {
-  const user = `PRODUCT:${JSON.stringify(p)}\nRV:${JSON.stringify(rv)}\nQA:${JSON.stringify(qa)}\nORIGIN:${url}\nCOMP1 ${comp1?.url ?? ''}:${comp1?.text ?? ''}\nCOMP2 ${comp2?.url ?? ''}:${comp2?.text ?? ''}`;
-  return wiroLLM(SYS2, user, 1800);
+export function call2({ p, rv, qa, url, comp1, comp2, reviews }) {
+  const user = `PRODUCT:${JSON.stringify(p)}\nRV:${JSON.stringify(rv)}\nQA:${JSON.stringify(qa)}\nORIGIN:${url}\nREVIEWS ${reviews?.url ?? ''}:${reviews?.text ?? ''}\nCOMP1 ${comp1?.url ?? ''}:${comp1?.text ?? ''}\nCOMP2 ${comp2?.url ?? ''}:${comp2?.text ?? ''}`;
+  return wiroLLM(SYS2, user, 5000);
 }

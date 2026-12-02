@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TONY — Satış Kiti</title>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #f4f5f7; color: #1d2430; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  a { color: #1a56b0; overflow-wrap: anywhere; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .logo { font-size: 22px; font-weight: 700; color: inherit; text-decoration: none; }
+  .card { background: #fff; border: 1px solid #dfe3e8; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  h3 { font-size: 15px; margin: 14px 0 4px; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #b9c1cc; border-radius: 6px; background: #fff; color: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  button { padding: 9px 16px; border: 1px solid #1a56b0; border-radius: 6px; background: #1a56b0; color: #fff; cursor: pointer; white-space: nowrap; }
+  button.alt { background: #fff; color: #1a56b0; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #1a56b0; outline-offset: 2px; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .muted { color: #5b6675; font-size: 14px; }
+  .err { color: #b3261e; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #dff3e4; color: #17602c; font-size: 13px; font-weight: 600; }
+  .trace { list-style: none; padding: 0; font-size: 14px; }
+  .trace li { display: flex; gap: 8px; margin: 0; padding: 3px 0; }
+  .trace .src { flex: 1; min-width: 0; }
+  .trace .num { color: #5b6675; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .s-ok { color: #17602c; } .s-error { color: #b3261e; } .s-partial { color: #8a5a00; } .s-running { color: #1a56b0; }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6e9ed; }
+  th { font-size: 13px; color: #5b6675; }
+  tr.off td { color: #7a8492; }
+  .range { margin: 34px 6px 4px; }
+  .bar { position: relative; height: 8px; border-radius: 4px; background: #c9d8ee; }
+  .mark { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; background: #b3261e; }
+  .mark-label { position: absolute; top: -28px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #5b6675; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+  .acts button { padding: 5px 12px; font-size: 14px; }
+  img, video { display: block; max-width: 100%; max-height: 520px; border-radius: 6px; }
+  progress { width: 100%; height: 12px; }
+  .pdf-only { display: none; }
+  #kit.pdf .pdf-only { display: block; }
+  #kit.pdf .no-pdf { display: none !important; }
+  @media (max-width: 600px) { .cols { grid-template-columns: 1fr; } .row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/">TONY</a>
+    <button id="pdf" class="alt" hidden>PDF İndir</button>
+  </div>
+
+  <form id="create" class="card" hidden>
+    <h1>Ürün linkinden Satış Kiti</h1>
+    <label for="url" class="muted">Ürün linki</label>
+    <div class="row">
+      <input id="url" type="url" required maxlength="2048" placeholder="https://...">
+      <button id="go">Satış Kiti Oluştur</button>
+    </div>
+    <label for="samples" class="muted">Test ürünleri</label>
+    <select id="samples"><option value="">Seçin</option></select>
+  </form>
+
+  <form id="login" class="card" hidden>
+    <label for="token">Yönetici anahtarı</label>
+    <div class="row">
+      <input id="token" type="password" required autocomplete="off">
+      <button>Devam</button>
+    </div>
+  </form>
+
+  <p id="msg" class="err" role="alert"></p>
+
+  <section id="traceCard" class="card" hidden><h2>Ajan izi</h2><ul id="trace" class="trace"></ul></section>
+
+  <main id="kit" hidden>
+    <section class="card" hidden><div id="product"></div></section>
+    <section class="card" hidden><h2>Pazar kartı</h2><div id="market"></div></section>
+    <section class="card" hidden><h2>Müşteri sesi</h2><div id="voice"></div></section>
+    <section class="card" hidden><h2>Ürün sayfası metni</h2><div id="copy"></div></section>
+    <section class="card" hidden><h2>Fırsatlar</h2><div id="fix"></div></section>
+    <section class="card" hidden><h2>Görsel</h2><div id="image"></div></section>
+    <section class="card" hidden><h2>Video</h2><div id="video"></div></section>
+  </main>
+</div>
+
+<script>
+const SAMPLES = [
+  ['Apple AirPods Pro 2', 'https://www.hepsiburada.com/apple-airpods-pro-2-nesil-magsafe-sarj-kutusu-usb-c-mtjv3tu-a-pm-HBC00004XM0O7'],
+  ['Philips Airfryer XXL', 'https://www.trendyol.com/philips/premium-airfryer-xxl-rapid-air-teknolojisi-7-2-lt-1-4-kg-fat-removal-teknolojisi-hd9650-90-p-14262809'],
+  ['La Roche-Posay Anthelios', 'https://www.trendyol.com/la-roche-posay/anthelios-uvmune-400-invisible-fluid-tum-cilt-tipleri-icin-yuksek-koruma-spf50-yuz-gunes-kremi-50ml-p-5770567'],
+  ['LEGO Classic 10698', 'https://www.toyzzshop.com/lego-classic-yaratici-yapim-kutusu-10698'],
+  ['Logitech kablosuz mouse', 'https://www.amazon.com.tr/Logitech-Performans-Kablosuz-Ergonomik-Bluetooth/dp/B07W5JKHFZ'],
+  ['Arzum Minio', 'https://www.arzum.com.tr/minio-turk-kahmaksorgul-2peu'],
+  ['Royal Canin Sterilised 37', 'https://www.petlebi.com/kedi-urunleri/royal-canin-sterilised-37-kisirlastirilmis-kedi-mamasi-2kg.html'],
+  ['Sony DualSense', 'https://www.mediamarkt.com.tr/tr/product/_sony-playstation-5-dualsense-controller-ios-kablolu-ve-kablosuz-oyun-kolu-beyaz-153347180.html'],
+  ['Stanley Classic termos', 'https://www.hepsiburada.com/stanley-classic-termos-1-l-yesil-pm-HBC00006Q7YW3'],
+  ['Atomik Alışkanlıklar', 'https://www.kitapyurdu.com/kitap/atomik-aliskanliklar/540793.html'],
+  ['Xiaomi Robot Vacuum S10T', 'https://www.hepsiburada.com/xiaomi-mi-robot-vacuum-s10t-8000pa-akilli-robot-supurge-pm-HBC000034F8D5'],
+  ['Decathlon yoga matı', 'https://www.decathlon.com.tr/p/yoga-mati-5-mm-kahverengi/_/R-p-360462'],
+  ['Oral-B Pro3 3500', 'https://www.amazon.com.tr/Oral-B-Pro3-3500-Edilebilir-F%C4%B1r%C3%A7as%C4%B1-Hediyeli/dp/B09DGPF71X'],
+  ['Tefal Titanyum tava', 'https://www.trendyol.com/tefal/c38506-titanyum-2x-xl-force-tava-28-cm-p-102321755'],
+  ['JBL Flip 6', 'https://www.vatanbilgisayar.com/jbl-flip6-bluetooth-hoparlor-siyah.html'],
+];
+const STEPS = {
+  origin: 'Scrape.do: ürün sayfası', call1: 'Wiro: ürün analizi', 'call1-slug': 'Wiro: linkten ürün analizi',
+  yorumlar: 'Scrape.do: yorumlar', 'rakip-1': 'Scrape.do: rakip 1', 'rakip-2': 'Scrape.do: rakip 2', call2: 'Wiro: satış kiti',
+  'fal-image': 'fal: görsel', 'fal-video': 'fal: video',
+};
+const ICONS = { ok: '✓', error: '✗', partial: '!', skipped: '–', running: '…' };
+const POLL_MS = 2000;
+const MAX_POLL_MS = 20 * 60000;
+
+const $ = (id) => document.getElementById(id);
+const jobId = location.pathname.match(/^\/kit\/([^/]+)/)?.[1];
+const wantsAdmin = new URLSearchParams(location.search).get('admin') === '1';
+const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+const seen = new Map();
+const drawn = {};
+let job = null;
+let editing = null;
+let token = wantsAdmin ? sessionStorage.getItem('tonyToken') : null;
+
+function h(tag, props, ...kids) {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
+  return el;
+}
+
+function safeUrl(v) {
+  if (typeof v !== 'string' || !/^(https?:\/\/|\/(?!\/))/i.test(v)) return null;
+  try { return new URL(v, location.origin).href; } catch { return null; }
+}
+
+function link(v, label) {
+  const href = safeUrl(v);
+  if (!href) return v ? h('span', { className: 'muted' }, String(v)) : null;
+  return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label || new URL(href).hostname.replace(/^www\./, ''));
+}
+
+function toNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  let s = String(v ?? '').match(/\d[\d.,]*/)?.[0];
+  if (!s) return null;
+  const i = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  const decimal = i >= 0 && /^\d{1,2}$/.test(s.slice(i + 1));
+  s = decimal ? `${s.slice(0, i).replace(/[.,]/g, '')}.${s.slice(i + 1)}` : s.replace(/[.,]/g, '');
+  return Number(s);
+}
+
+function money(v) {
+  const n = toNum(v);
+  if (n == null) return '—';
+  const cur = job.product?.cur;
+  return `${n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${!cur || /^(TRY|TL|₺)$/i.test(cur) ? 'TL' : cur}`;
+}
+
+function stockText(v) {
+  const s = String(v ?? '').trim();
+  if (v === true || /in[\s_-]*stock/i.test(s)) return 'Stokta';
+  if (v === false || /out[\s_-]*of[\s_-]*stock|sold[\s_-]*out/i.test(s)) return 'Tükendi';
+  return !s || /^(unknown|null)$/i.test(s) ? 'Bilinmiyor' : s;
+}
+
+function draw(id, data, build) {
+  const key = JSON.stringify(data) ?? '';
+  if (drawn[id] === key) return;
+  drawn[id] = key;
+  const kids = data == null ? [] : build().filter(Boolean);
+  $(id).replaceChildren(...kids);
+  $(id).closest('.card').hidden = !kids.length;
+}
+
+function drawTrace() {
+  const now = Date.now();
+  $('traceCard').hidden = !job.trace?.length;
+  $('trace').replaceChildren(...list(job.trace).map((t, i) => {
+    if (!seen.has(i)) seen.set(i, now);
+    const ms = t.status === 'running' ? now - seen.get(i) : t.ms;
+    const unit = /^(origin|rakip|yorumlar)/.test(t.step) ? 'kredi' : 'maliyet';
+    return h('li', {},
+      h('b', { className: `s-${t.status}`, title: t.status }, ICONS[t.status] || '•'),
+      h('span', { className: 'src' }, STEPS[t.step] || t.step, ' ', link(t.sourceUrl)),
+      h('span', { className: 'num' }, [t.cost ? `${t.cost} ${unit}` : '', ms ? `${(ms / 1000).toFixed(1)} sn` : ''].filter(Boolean).join(' · ')));
+  }));
+}
+
+function productView() {
+  const p = job.product;
+  const facts = [
+    toNum(p.price) != null && money(p.price),
+    `Stok: ${stockText(p.stock)}`,
+    p.rating != null && `Puan: ${p.rating}${p.rc != null ? ` (${p.rc} değerlendirme)` : ''}`,
+  ].filter(Boolean);
+  return [
+    h('h1', {}, p.name || 'Ürün'),
+    facts.length && h('p', {}, facts.join(' · ')),
+    list(p.specs).length && h('ul', {}, list(p.specs).map((s) => h('li', {}, String(s)))),
+  ];
+}
+
+function rangeBar(rows) {
+  const prices = rows.filter((r) => r.match === true).map((r) => toNum(r.price)).filter((n) => n > 0);
+  if (!prices.length) return null;
+  const min = Math.min(...prices), max = Math.max(...prices), price = toNum(job.product?.price);
+  const lo = Math.min(min, price ?? min), hi = Math.max(max, price ?? max);
+  const bar = h('div', { className: 'bar' });
+  if (price != null) {
+    const pct = hi > lo ? ((price - lo) / (hi - lo)) * 100 : 50;
+    const pos = pct < 34 ? 'ucuz' : pct > 66 ? 'pahalı' : 'orta';
+    const mark = h('div', { className: 'mark' });
+    const label = h('div', { className: 'mark-label' }, `Bu ürün: ${money(price)} (${pos})`);
+    mark.style.left = `${pct}%`;
+    if (pct > 50) label.style.right = `${100 - pct}%`; else label.style.left = `${pct}%`;
+    bar.append(mark, label);
+  }
+  return h('div', { className: 'range' }, bar,
+    h('div', { className: 'ends' }, h('span', {}, money(lo)), h('span', {}, money(hi))));
+}
+
+function marketView() {
+  const rows = list(job.market.m);
+  return [
+    rows.length
+      ? h('div', { className: 'tbl' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Site', 'Fiyat', 'Stok', 'Eşleşme'].map((t) => h('th', {}, t)))),
+        h('tbody', {}, rows.map((r) => h('tr', { className: r.match === false ? 'off' : '' },
+          h('td', {}, link(r.url, r.site) || r.site || '—'),
+          h('td', {}, money(r.price)),
+          h('td', {}, stockText(r.stock)),
+          h('td', {}, r.match === true ? 'Aynı ürün' : r.match === false ? 'Farklı ürün' : '—'))))))
+      : h('p', { className: 'muted' }, 'Rakip fiyatı bulunamadı.'),
+    rangeBar(rows),
+  ];
+}
+
+function voiceView() {
+  const { plus, minus, faq, note } = job.voice;
+  const group = (title, items, key) => h('div', {}, h('h3', {}, title), list(items).length
+    ? h('ul', {}, list(items).map((x) => h('li', {}, String(x[key] ?? ''), x.n != null && ` (${x.n} yorum)`, ' ', link(x.src))))
+    : h('p', { className: 'muted' }, 'Veri yok.'));
+  return [
+    note && h('p', { className: 'muted' }, String(note)),
+    h('div', { className: 'cols' }, group('Artılar', plus, 't'), group('Eksiler', minus, 't')),
+    group('Sorular', faq, 'q'),
+  ];
+}
+
+function copyField(field, title, original, max) {
+  const approved = job.approved?.[field];
+  const value = approved ?? original;
+  if (value == null && !token) return null;
+  const text = value == null ? '' : String(value);
+  const box = h('div', {}, h('h3', {}, title, ' ', approved != null && h('span', { className: 'tag' }, 'Onaylı')));
+  if (token && editing === field) {
+    const area = h('textarea', { value: text, maxLength: max, ariaLabel: title });
+    box.append(
+      h('p', { className: 'text pdf-only' }, text),
+      h('div', { className: 'no-pdf' }, area, h('div', { className: 'acts' },
+        h('button', { type: 'button', onclick: (e) => approve(field, area.value, e.target) }, 'Kaydet ve onayla'),
+        h('button', { type: 'button', className: 'alt', onclick: () => { editing = null; drawCopy(); } }, 'Vazgeç'))));
+    return box;
+  }
+  box.append(h('p', { className: 'text' }, text || '—'));
+  if (token) {
+    box.append(h('div', { className: 'acts no-pdf' },
+      approved == null && text && h('button', { type: 'button', onclick: (e) => approve(field, text, e.target) }, 'Onayla'),
+      h('button', { type: 'button', className: 'alt', onclick: () => { editing = field; drawCopy(); } }, 'Düzenle')));
+  }
+  return box;
+}
+
+function drawCopy() {
+  const c = job.copy;
+  draw('copy', c && { c, a: job.approved, editing, admin: !!token }, () => {
+    const check = Array.isArray(c.check) ? c.check.join(', ') : c.check;
+    return [
+      copyField('copy.title', 'Başlık', c.title, 90),
+      copyField('copy.short', 'Kısa açıklama', c.short, 300),
+      copyField('copy.faqA.q', 'Soru', c.faqA?.q, 1000),
+      copyField('copy.faqA.a', 'Cevap', c.faqA?.a, 1000),
+      token && check && !/^yok\.?$/i.test(String(check).trim())
+        && h('p', { className: 'err no-pdf' }, `Özelliklerde olmayan iddia: ${typeof check === 'object' ? JSON.stringify(check) : check}`),
+    ];
+  });
+}
+
+function videoView() {
+  const v = job.video;
+  const url = safeUrl(v.url);
+  const cover = safeUrl(job.image) || safeUrl(job.product?.img);
+  if (v.status === 'done' && url) {
+    return [
+      h('video', { className: 'no-pdf', src: url, controls: true, playsInline: true, poster: cover || '' }),
+      h('div', { className: 'pdf-only' },
+        cover && h('img', { src: cover, alt: 'Video kapağı' }),
+        h('p', {}, 'Video: ', link(url, url))),
+    ];
+  }
+  const ended = { done: 'Deneme modu: video üretilmedi.', error: 'Video üretilemedi.', skipped: 'Video atlandı.' }[v.status];
+  if (ended) return [h('p', { className: 'muted' }, ended)];
+  const text = v.status === 'running' ? 'Adım 2/2: video üretiliyor' : 'Adım 1/2: görsel hazırlanıyor';
+  return [h('p', { className: 'muted' }, text), h('progress', { className: 'no-pdf', ariaLabel: text })];
+}
+
+function render() {
+  $('kit').hidden = false;
+  drawTrace();
+  draw('product', job.product, productView);
+  draw('video', job.video && { v: job.video, i: job.image, p: job.product?.img }, videoView);
+  draw('image', safeUrl(job.image), () => [
+    h('img', { src: safeUrl(job.image), alt: job.product?.name || 'Ürün görseli' }),
+    h('p', { className: 'muted' }, 'Yapay zekâ ile üretilmiş sahne görseli'),
+  ]);
+  draw('market', job.market && { m: job.market, p: job.product }, marketView);
+  draw('voice', job.voice, voiceView);
+  drawCopy();
+  draw('fix', job.fix, () => [list(job.fix).length
+    ? h('ul', {}, list(job.fix).map((f) => h('li', {}, h('b', {}, String(f.issue ?? '')), f.action && `: ${f.action}`)))
+    : h('p', { className: 'muted' }, 'Öneri yok.')]);
+  $('pdf').hidden = job.status !== 'done';
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(body.error || `Sunucu hatası (${res.status})`), { code: res.status });
+  return body;
+}
+
+const post = (path, body, headers) => api(path, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+});
+
+async function approve(field, value, btn) {
+  if (!value.trim()) { $('msg').textContent = 'Boş metin onaylanamaz.'; return; }
+  btn.disabled = true;
+  $('msg').textContent = '';
+  try {
+    const r = await post(`/api/kit/${jobId}/approve`, { field, value: value.trim() }, { Authorization: `Bearer ${token}` });
+    job.approved = r.approved;
+    if (editing === field) editing = null;
+    drawCopy();
+  } catch (e) {
+    btn.disabled = false;
+    $('msg').textContent = e.message;
+    if (e.code === 401) {
+      sessionStorage.removeItem('tonyToken');
+      token = null;
+      editing = null;
+      $('login').hidden = false;
+      $('msg').textContent = 'Anahtar geçersiz, yeniden girin.';
+      drawCopy();
+      $('token').focus();
+    }
+  }
+}
+
+async function poll(started = Date.now()) {
+  try {
+    job = await api(`/api/kit/${jobId}`);
+    render();
+    if (job.status === 'error') $('msg').textContent = 'Kit tamamlanamadı. Ayrıntı için ajan izine bakın.';
+    if (job.status !== 'running' && ['done', 'error', 'skipped'].includes(job.video?.status)) return;
+  } catch (e) {
+    if (e.code === 404) { $('msg').textContent = e.message; return; }
+    console.error(e);
+  }
+  if (Date.now() - started < MAX_POLL_MS) setTimeout(poll, POLL_MS, started);
+  else $('msg').textContent = 'İşlem çok uzun sürdü. Sayfayı yenileyin.';
+}
+
+$('samples').append(...SAMPLES.map(([name, value]) => h('option', { value }, name)));
+$('samples').onchange = (e) => { if (e.target.value) $('url').value = e.target.value; };
+
+$('create').onsubmit = async (e) => {
+  e.preventDefault();
+  $('go').disabled = true;
+  $('msg').textContent = '';
+  try {
+    const r = await post('/api/kit', { url: $('url').value.trim() });
+    location.href = `/kit/${r.jobId}${wantsAdmin ? '?admin=1' : ''}`;
+  } catch (err) {
+    $('msg').textContent = err.message;
+    $('go').disabled = false;
+  }
+};
+window.addEventListener('pageshow', () => { $('go').disabled = false; });
+
+$('login').onsubmit = (e) => {
+  e.preventDefault();
+  token = $('token').value.trim();
+  if (!token) return;
+  sessionStorage.setItem('tonyToken', token);
+  $('token').value = '';
+  $('login').hidden = true;
+  $('msg').textContent = '';
+  if (job) drawCopy();
+};
+
+$('pdf').onclick = async () => {
+  if (!window.html2pdf) { $('msg').textContent = 'PDF kütüphanesi yüklenemedi.'; return; }
+  const kit = $('kit');
+  $('pdf').disabled = true;
+  kit.classList.add('pdf');
+  try {
+    const name = (job.product?.name || 'urun').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60);
+    await html2pdf().set({
+      margin: 10,
+      filename: `satis-kiti-${name}.pdf`,
+      image: { type: 'jpeg', quality: 0.92 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'li', 'img', 'h2', 'h3'] },
+    }).from(kit).save();
+  } catch (e) {
+    console.error(e);
+    $('msg').textContent = 'PDF oluşturulamadı.';
+  } finally {
+    kit.classList.remove('pdf');
+    $('pdf').disabled = false;
+  }
+};
+
+if (jobId) {
+  $('login').hidden = !wantsAdmin || !!token;
+  poll();
+} else {
+  $('create').hidden = false;
+}
+</script>
+</body>
+</html>

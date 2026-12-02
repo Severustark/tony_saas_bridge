@@ -80,7 +80,7 @@ app.get('/api/kit/:id', findJob, (req, res) => {
 
 app.post('/api/kit/:id/approve', admin, findJob, (req, res) => {
   const { field, value } = req.body || {};
-  if (typeof field !== 'string' || !/^[a-z][\w.]{0,60}$/i.test(field) || typeof value !== 'string' || value.length > 5000) {
+  if (typeof field !== 'string' || !/^(?:[a-z][\w.]{0,60}|fix:\d{1,2})$/i.test(field) || typeof value !== 'string' || value.length > 5000) {
     return res.status(400).json({ error: 'Geçersiz field/value' });
   }
   req.job.approved[field] = value;

@@ -124,14 +124,14 @@ async function hit(url, params) {
   return { status: res.status, html: await res.text(), cost, remaining: remaining == null ? null : Number(remaining) };
 }
 
-export async function scrape(url, { type = 'product' } = {}) {
+export async function scrape(url, { type = 'product', maxLevel = Infinity } = {}) {
   const ttl = Number(process.env.CACHE_TTL_MIN) || 0;
   const ck = `${type}|${url}`;
   const c = cache.get(ck);
   if (ttl > 0 && c && Date.now() - c.t < ttl * 60000) return c.v;
 
   const host = new URL(url).hostname.replace(/^www\./, '');
-  const levels = HOST_LEVELS[host] ?? DEFAULT_LEVELS;
+  const levels = ((maxLevel > 1 && HOST_LEVELS[host]) || DEFAULT_LEVELS).slice(0, maxLevel);
   const start = Math.min(domainLevel.get(host) ?? 0, levels.length - 1);
   const trace = [];
   let cost = 0, remaining = null, last = null;
@@ -158,7 +158,7 @@ export async function scrape(url, { type = 'product' } = {}) {
     last = { x, lv };
     trace[trace.length - 1].why = { len: x.fullLen, blocked: x.blocked, price: x.hasPrice, name: x.hasName, card: x.hasCard };
     if (judge(x, type)) {
-      domainLevel.set(host, lv);
+      domainLevel.set(host, Math.max(lv, domainLevel.get(host) ?? 0));
       const v = {
         ok: true, url, level: lv + 1, cost, remaining, fetchedAt: new Date().toISOString(),
         title: x.title, ogImage: x.ogImage, jsonld: x.jsonld, text: x.text, hasPrice: x.hasPrice, trace,

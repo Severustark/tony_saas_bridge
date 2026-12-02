@@ -8,7 +8,6 @@ const RIVALS = [
   ['trendyol.com', (q) => `https://www.trendyol.com/sr?q=${q}`],
   ['amazon.com.tr', (q) => `https://www.amazon.com.tr/s?k=${q}`],
   ['hepsiburada.com', (q) => `https://www.hepsiburada.com/ara?q=${q}`],
-  ['n11.com', (q) => `https://www.n11.com/arama?q=${q}`],
 ];
 const SKIP_SEG = new Set(['dp', 'gp', 'p', 'tr', 'product', 'products', 'urun', 'urunler']);
 const POLL_MS = 3000;
@@ -23,6 +22,11 @@ async function step(job, name, sourceUrl, fn) {
     entry.status = 'ok';
     return out;
   } catch (e) {
+    if (e.skip) {
+      entry.status = 'skipped';
+      entry.note = e.message;
+      throw e;
+    }
     entry.status = 'error';
     entry.error = String(e.message).slice(0, 120);
     console.error(`[${job.id}] ${name}:`, e.message);
@@ -32,11 +36,15 @@ async function step(job, name, sourceUrl, fn) {
   }
 }
 
+const skip = (note) => Object.assign(new Error(note), { skip: true });
+
 function scrapeStep(job, name, url, type) {
   return step(job, name, url, async (entry) => {
-    const r = await scrape(url, { type });
+    const rival = type === 'search';
+    const r = await scrape(url, rival ? { type, maxLevel: 2 } : { type });
     entry.cost = r.cost;
-    if (!r.ok) throw new Error(r.notFound ? 'sayfa bulunamadı' : 'sayfa okunamadı');
+    const why = r.notFound ? 'sayfa bulunamadı' : 'sayfa okunamadı';
+    if (!r.ok) throw rival ? skip(why) : new Error(why);
     return r;
   }).catch(() => null);
 }
@@ -81,13 +89,13 @@ function reviewsUrl(url) {
   return null;
 }
 
-function reviewsStep(job) {
+function reviewsStep(job, origin) {
   const url = reviewsUrl(job.url);
   if (!url) return null;
   return step(job, 'yorumlar', url, async (entry) => {
-    const r = await scrape(url, { type: 'reviews' });
+    const r = await scrape(url, { type: 'reviews', maxLevel: 1 });
     entry.cost = r.cost;
-    if (!r.ok) throw new Error('yorum sayfası okunamadı');
+    if (!r.ok) throw skip(origin ? 'Yorumlar ürün sayfasından alındı' : 'Yorum sayfası okunamadı');
     return { url, text: r.text };
   }).catch(() => null);
 }
@@ -138,7 +146,7 @@ async function runMedia(job, originImg, scene, rivals) {
     const image = await falStep(job, 'image', img, () => fal.startImage(img, scene, job.falMock));
     job.image = image.url;
     job.video = { status: 'running', url: null };
-    const video = await falStep(job, 'video', image.url, () => fal.startVideo(image.remote, job.falMock));
+    const video = await falStep(job, 'video', image.remote, () => fal.startVideo(image.remote, job.falMock));
     job.video = { status: 'done', url: video.url };
   } catch {
     job.video = { status: 'error', url: null };
@@ -212,7 +220,7 @@ export async function run(job) {
     const slug = origin ? '' : slugName(url);
     if (!origin && !slug) throw new Error('origin okunamadı, URL slug içermiyor');
 
-    const reviewsJob = reviewsStep(job);
+    const reviewsJob = reviewsStep(job, origin);
     const one = await step(job, origin ? 'call1' : 'call1-slug', url, () => call1(origin
       ? { url, jsonld: origin.jsonld, ogTitle: origin.title, ogImage: origin.ogImage, text: origin.text }
       : { url, jsonld: null, ogTitle: slug, ogImage: '', text: `Sayfa okunamadı. URL'den ürün adı: ${slug}` }));
@@ -237,7 +245,7 @@ export async function run(job) {
     const reviews = await reviewsJob;
     const two = await step(job, 'call2', url, () => call2({ p, rv, qa, url, comp1, comp2, reviews }));
     job.market = { m: two.m ?? [], range: two.range ?? null };
-    job.voice = { plus: two.plus ?? [], minus: two.minus ?? [], faq: two.faq ?? [], note: two.note ?? null };
+    job.voice = { plus: two.plus ?? [], minus: two.minus ?? [], faq: two.faq ?? [], note: two.note ?? null, qa: origin ? qa : null };
     job.copy = { ...two.copy, check: two.check ?? null };
     job.factText = [slug, origin?.title, origin?.text, JSON.stringify(origin?.jsonld ?? ''), reviews?.text].filter(Boolean).join(' ; ');
     job.copy.short = factCheck(job.copy.short, job);

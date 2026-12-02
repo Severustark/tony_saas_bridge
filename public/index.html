@@ -3,103 +3,363 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TONY — Satış Kiti</title>
+<title>TONY — Commerce Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
+  :root {
+    --bg: #F7F8FA; --surface: #FFFFFF; --line: #E6E8EC;
+    --text: #0B0D12; --text-2: #5B6170; --faint: #8A90A0;
+    --accent: #3156F5; --accent-h: #2444D6; --accent-bg: #EEF2FF;
+    --pos: #0E9F6E; --pos-bg: #E8F7F1; --pos-ink: #0A6B4A;
+    --neg: #E5484D; --neg-bg: #FDEEEE; --neg-ink: #B4232A;
+    --warn: #D97706; --warn-bg: #FEF6E7; --warn-ink: #8A4B06;
+    --nav: #0B0D12; --nav-text: #A3A9B8; --nav-line: #23262F;
+    --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-28: 28px; --fs-36: 36px;
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px;
+    --r-card: 12px; --r-btn: 8px;
+    --ease: 160ms ease-out;
+  }
+
+  /* Temel */
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; background: #f4f5f7; color: #1d2430; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
-  a { color: #1a56b0; overflow-wrap: anywhere; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .logo { font-size: 22px; font-weight: 700; color: inherit; text-decoration: none; }
-  .card { background: #fff; border: 1px solid #dfe3e8; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
-  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; }
-  h2 { font-size: 18px; margin: 0 0 10px; }
-  h3 { font-size: 15px; margin: 14px 0 4px; }
-  p { margin: 0 0 8px; }
-  ul { margin: 0; padding-left: 20px; }
-  li { margin-bottom: 6px; }
-  input, select, textarea, button { font: inherit; }
-  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #b9c1cc; border-radius: 6px; background: #fff; color: inherit; }
-  textarea { min-height: 90px; resize: vertical; }
-  button { padding: 9px 16px; border: 1px solid #1a56b0; border-radius: 6px; background: #1a56b0; color: #fff; cursor: pointer; white-space: nowrap; }
-  button.alt { background: #fff; color: #1a56b0; }
-  button:disabled { opacity: .5; cursor: default; }
-  :focus-visible { outline: 2px solid #1a56b0; outline-offset: 2px; }
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-  .muted { color: #5b6675; font-size: 14px; }
-  .err { color: #b3261e; }
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #dff3e4; color: #17602c; font-size: 13px; font-weight: 600; }
-  .trace { list-style: none; padding: 0; font-size: 14px; }
-  .trace li { display: flex; gap: 8px; margin: 0; padding: 3px 0; }
-  .trace .src { flex: 1; min-width: 0; }
-  .trace .num { color: #5b6675; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .s-ok { color: #17602c; } .s-error { color: #b3261e; } .s-partial { color: #8a5a00; } .s-running { color: #1a56b0; }
-  .tbl { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6e9ed; }
-  th { font-size: 13px; color: #5b6675; }
-  tr.off td { color: #7a8492; }
-  .range { margin: 34px 6px 4px; }
-  .bar { position: relative; height: 8px; border-radius: 4px; background: #c9d8ee; }
-  .mark { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; background: #b3261e; }
-  .mark-label { position: absolute; top: -28px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: #5b6675; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
-  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
-  .acts button { padding: 5px 12px; font-size: 14px; }
-  img, video { display: block; max-width: 100%; max-height: 520px; border-radius: 6px; }
-  progress { width: 100%; height: 12px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--fs-14)/1.5 Inter, system-ui, "Segoe UI", sans-serif; font-feature-settings: "tnum", "cv11"; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  h1 { font-size: var(--fs-28); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  h2 { font-size: var(--fs-14); font-weight: 600; }
+  h3 { font-size: var(--fs-12); font-weight: 500; color: var(--text-2); }
+  a { color: var(--accent); text-decoration: none; transition: color var(--ease); }
+  a:hover { color: var(--accent-h); text-decoration: underline; }
+  input, select, textarea, button { font: inherit; font-feature-settings: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { display: block; flex: none; }
+  .muted { color: var(--text-2); font-size: var(--fs-13); }
+  .label { font-size: var(--fs-12); font-weight: 500; color: var(--text-2); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pdf-only { display: none; }
-  #kit.pdf .pdf-only { display: block; }
+
+  /* Form ve buton */
+  .field { width: 100%; height: 40px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--surface); transition: border-color var(--ease); }
+  .field:hover { border-color: var(--faint); }
+  .field::placeholder { color: var(--text-2); opacity: 1; }
+  textarea.field { height: auto; min-height: 96px; padding: var(--s-2) var(--s-3); resize: vertical; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); height: 40px; padding: 0 var(--s-4); border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--surface); font-weight: 500; white-space: nowrap; cursor: pointer; transition: background var(--ease), border-color var(--ease); }
+  .btn:hover { background: var(--bg); border-color: var(--faint); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-h); border-color: var(--accent-h); }
+  .btn.sm { height: 32px; padding: 0 var(--s-3); font-size: var(--fs-13); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
+
+  /* Çip */
+  .chip { display: inline-flex; align-items: center; gap: var(--s-1); padding: 2px var(--s-2); border-radius: var(--r-btn); background: var(--bg); color: var(--text-2); font-size: var(--fs-12); font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
+  .chip.accent { background: var(--accent-bg); color: var(--accent-h); }
+  .chip.pos { background: var(--pos-bg); color: var(--pos-ink); }
+  .chip.neg { background: var(--neg-bg); color: var(--neg-ink); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .nowrap { white-space: nowrap; }
+  .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .dot.pos { background: var(--pos); } .dot.neg { background: var(--neg); } .dot.warn { background: var(--warn); } .dot.accent { background: var(--accent); }
+
+  /* Yerleşim */
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+  .nav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: var(--s-6) var(--s-3) var(--s-4); background: var(--nav); color: var(--nav-text); }
+  .brand { display: block; padding: 0 var(--s-3); margin-bottom: var(--s-8); color: #fff; }
+  .brand:hover { color: #fff; text-decoration: none; }
+  .brand b { display: block; font-size: var(--fs-20); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+  .brand span { font-size: var(--fs-12); color: var(--nav-text); }
+  .menu { display: grid; gap: var(--s-1); }
+  .menu button { position: relative; display: flex; align-items: center; gap: var(--s-3); height: 40px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-btn); background: none; color: var(--nav-text); font-weight: 500; text-align: left; cursor: pointer; transition: color var(--ease); }
+  .menu button:hover, .menu button[aria-current] { color: #fff; }
+  .menu button[aria-current]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); }
+  .user { display: flex; align-items: center; gap: var(--s-3); margin-top: auto; padding: var(--s-4) var(--s-3) 0; border-top: 1px solid var(--nav-line); color: #fff; font-size: var(--fs-13); font-weight: 500; }
+  .avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-btn); background: var(--accent-bg); color: var(--accent-h); font-size: var(--fs-12); font-weight: 600; }
+  .user .chip { margin-top: 2px; }
+  .page { min-width: 0; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) var(--s-6); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .search { flex: 1; display: flex; gap: var(--s-2); min-width: 0; }
+  .url { position: relative; flex: 1; min-width: 0; }
+  .url svg { position: absolute; left: 12px; top: 12px; color: var(--faint); pointer-events: none; }
+  .url .field { padding-left: 36px; }
+  .search select { flex: none; width: 184px; }
+  .status { flex: none; display: inline-flex; align-items: center; gap: var(--s-2); padding: 6px var(--s-3); border: 1px solid var(--line); border-radius: var(--r-btn); font-size: var(--fs-13); font-weight: 500; white-space: nowrap; }
+  .dots i { display: inline-block; width: 3px; height: 3px; margin-left: 2px; border-radius: 50%; background: currentColor; animation: blink 1200ms infinite; }
+  .dots i:nth-child(2) { animation-delay: 200ms; } .dots i:nth-child(3) { animation-delay: 400ms; }
+  .content { max-width: 1280px; margin: 0 auto; padding: var(--s-6); }
+  .content > .card, .content > .strip { margin-bottom: var(--s-6); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
+  .c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c4 { grid-column: span 4; }
+  .stack { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); }
+
+  /* Kart */
+  .card { min-width: 0; padding: var(--s-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+  .card > h2, .head { margin-bottom: var(--s-4); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .in { animation: rise 320ms ease-out backwards; }
+  .error-card { border-color: var(--neg); }
+  .error-card p { margin: var(--s-1) 0 var(--s-4); color: var(--text-2); }
+  .empty { max-width: 560px; margin: 12vh auto 0; text-align: center; }
+  .empty h1 { margin-bottom: var(--s-2); }
+  .empty .chips { justify-content: center; gap: var(--s-2); margin-top: var(--s-6); }
+  .login { display: flex; align-items: end; gap: var(--s-2); }
+  .login label { flex: 1; }
+  .sk { height: 12px; margin-bottom: var(--s-3); border-radius: 4px; background: linear-gradient(90deg, #EEF0F3 25%, #F7F8FA 50%, #EEF0F3 75%) 0 0 / 200% 100%; animation: shimmer 1400ms linear infinite; }
+  .sk:last-child { margin-bottom: 0; width: 60%; }
+  .sk.big { height: 160px; width: 100%; border-radius: var(--r-btn); }
+
+  /* Ürün başlığı ve KPI */
+  .product { display: flex; align-items: center; gap: var(--s-4); }
+  .product > div { flex: 1; min-width: 0; }
+  .thumb { flex: none; width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--surface); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-1); color: var(--text-2); }
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4); }
+  .kpis.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpi { padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); min-width: 0; }
+  .kpi .val { min-height: 32px; margin: var(--s-1) 0; font-size: var(--fs-20); font-weight: 600; letter-spacing: -0.02em; line-height: 32px; overflow-wrap: anywhere; }
+  .four .val { font-size: var(--fs-28); }
+  .kpi .val .chip { font-size: var(--fs-16); line-height: 24px; letter-spacing: 0; }
+  .kpi .spark { width: 100%; height: 32px; margin-top: var(--s-3); }
+  .delta { font-weight: 600; } .delta.pos { color: var(--pos-ink); } .delta.neg { color: var(--neg-ink); }
+
+  /* Tablo ve fiyat şeridi */
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: var(--s-3) var(--s-2); border-bottom: 1px solid var(--line); text-align: left; }
+  th { padding-top: 0; font-size: var(--fs-12); font-weight: 500; color: var(--text-2); }
+  th:first-child, td:first-child { padding-left: 0; } th:last-child, td:last-child { padding-right: 0; }
+  .r { text-align: right; white-space: nowrap; }
+  td.r { font-weight: 600; }
+  .site { display: flex; align-items: center; gap: var(--s-3); font-weight: 500; }
+  .range { margin: 56px var(--s-2) 0; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); }
+  .pt { position: absolute; top: -3px; width: 12px; height: 12px; margin-left: -6px; border: 2px solid #fff; border-radius: 50%; background: var(--faint); }
+  .pt.own { top: -5px; width: 16px; height: 16px; margin-left: -8px; background: var(--accent); }
+  .own-label { position: absolute; bottom: 18px; padding: 2px var(--s-2); border-radius: var(--r-btn); background: var(--accent); color: #fff; font-size: var(--fs-12); font-weight: 600; white-space: nowrap; }
+  .ends { display: flex; justify-content: space-between; margin-top: var(--s-3); font-size: var(--fs-12); color: var(--text-2); }
+
+  /* Müşteri sesi */
+  .voice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+  .voice h3 { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
+  .voice li { padding: var(--s-3) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .voice .chips { align-items: center; gap: var(--s-2); margin-top: var(--s-1); }
+  .blank { padding: var(--s-6) 0; text-align: center; color: var(--text-2); }
+
+  /* Ajan izi */
+  .trace li { position: relative; display: flex; gap: var(--s-3); padding-bottom: var(--s-4); }
+  .trace li:not(:last-child)::before { content: ""; position: absolute; left: 9px; top: 20px; bottom: 0; width: 1px; background: var(--line); }
+  .trace li:last-child { padding-bottom: 0; }
+  .ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); color: var(--text-2); font-size: 12px; font-weight: 700; line-height: 1; }
+  .ico.ok { background: var(--pos-bg); color: var(--pos-ink); } .ico.error { background: var(--neg-bg); color: var(--neg-ink); }
+  .ico.partial { background: var(--warn-bg); color: var(--warn-ink); }
+  .ico.running { background: var(--accent-bg); color: var(--accent); animation: pulse 1400ms ease-out infinite; }
+  .trace .body { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .trace .body > div { font-size: var(--fs-12); font-weight: 400; color: var(--text-2); }
+  .trace .err { color: var(--neg-ink) !important; }
+  .trace .off { color: var(--text-2); font-weight: 400; }
+  #traceTotal { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+  #traceTotal:empty { display: none; }
+
+  /* Medya */
+  .media { display: block; width: 100%; border-radius: var(--r-btn); background: var(--bg); }
+  img.media { aspect-ratio: 4 / 5; object-fit: cover; }
+  video.media { max-height: 560px; }
+  .media + .muted { margin-top: var(--s-3); }
+  .progress { height: 6px; margin: var(--s-3) 0 var(--s-2); border-radius: 3px; background: var(--line); overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--accent); transition: width 900ms linear; }
+  .between { display: flex; justify-content: space-between; gap: var(--s-2); }
+
+  /* Ürün metni */
+  .copy-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+  .copy-row:last-child { margin-bottom: 0; }
+  .pane { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-btn); }
+  .pane.old { background: var(--bg); color: var(--text-2); }
+  .pane.new { border-color: var(--accent); }
+  .pane.rejected { border-color: var(--line); } .pane.rejected .text { color: var(--text-2); text-decoration: line-through; }
+  .pane h3 { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 22px; margin-bottom: var(--s-1); }
+  .pane h3 .chips { align-items: center; justify-content: flex-end; }
+  .why { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-2); font-size: var(--fs-12); color: var(--text-2); }
+  .why b { font-weight: 600; color: var(--text); }
+  mark { padding: 0 2px; border-radius: 4px; background: var(--accent-bg); color: inherit; }
+  .icon-btn { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r-btn); background: none; color: var(--text-2); cursor: pointer; transition: background var(--ease); }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .warn-box { margin-bottom: var(--s-4); padding: var(--s-3) var(--s-4); border: 1px solid var(--warn); border-radius: var(--r-btn); background: var(--warn-bg); color: var(--warn-ink); font-size: var(--fs-13); overflow-wrap: anywhere; }
+
+  /* Fırsatlar */
+  .fix li { display: grid; grid-template-columns: 32px minmax(0, 2fr) 16px minmax(0, 3fr) auto; align-items: center; gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .fix li:first-child { border-top: 0; padding-top: 0; } .fix li:last-child { padding-bottom: 0; }
+  .fix b { font-weight: 500; } .fix .arrow { color: var(--text-2); }
+  .fix .kind { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-btn); background: var(--bg); color: var(--text-2); }
+  .fix .kind.neg { background: var(--neg-bg); color: var(--neg-ink); } .fix .kind.accent { background: var(--accent-bg); color: var(--accent-h); }
+  .fix .chips { align-items: center; gap: var(--s-2); }
+  .fix .end { justify-content: flex-end; }
+  .fix details { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .fix summary { margin-bottom: var(--s-3); font-weight: 500; color: var(--text-2); cursor: pointer; }
+
+  /* Canlı optimizasyon */
+  .strip { padding: var(--s-2) var(--s-4); border: 1px solid #F5DDB0; border-radius: var(--r-btn); background: var(--warn-bg); color: var(--warn-ink); font-size: var(--fs-13); font-weight: 500; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--s-4); font-size: var(--fs-12); color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .legend i { width: 12px; height: 3px; border-radius: 2px; background: var(--accent); } .legend i.b { background: var(--text); }
+  .chart { position: relative; height: 280px; border-radius: var(--r-btn); }
+  .chart svg { position: absolute; inset: 0; }
+  .chart text { fill: var(--text-2); font-size: 12px; }
+  .tip { position: absolute; top: 8px; z-index: 1; padding: var(--s-2) var(--s-3); border-radius: var(--r-btn); background: var(--text); color: #fff; font-size: var(--fs-12); white-space: nowrap; pointer-events: none; }
+  .funnel li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 72px; align-items: center; gap: var(--s-3); }
+  .funnel .track { height: 32px; border-radius: var(--r-btn); background: var(--bg); overflow: hidden; }
+  .funnel .track i { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: var(--r-btn); }
+  .funnel .step { display: block; padding: var(--s-2) 0 var(--s-2) 116px; font-size: var(--fs-12); color: var(--text-2); }
+  .signals li { padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+  .signals li:first-child { border-top: 0; padding-top: 0; } .signals li:last-child { padding-bottom: 0; }
+  .signals .title { display: flex; align-items: center; gap: var(--s-2); font-weight: 600; }
+  .signals .muted { margin: var(--s-1) 0 var(--s-2); }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .action { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-card); overflow-wrap: anywhere; }
+  .action .name { font-size: var(--fs-16); font-weight: 600; line-height: 1.4; color: var(--text); }
+  .change { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); align-items: center; gap: var(--s-3); padding: var(--s-3); border-radius: var(--r-btn); background: var(--bg); }
+  .change .to { font-weight: 600; }
+  .impact { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); }
+  .impact b { font-size: var(--fs-28); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .sent { padding-top: var(--s-3); border-top: 1px solid var(--line); display: grid; gap: var(--s-3); }
+  .bell { position: relative; height: 12px; margin: var(--s-1) 8px; }
+  .bell::before { content: ""; position: absolute; left: -8px; right: -8px; top: 5px; height: 2px; background: var(--line); }
+  .bell i { position: absolute; top: 5px; height: 2px; background: var(--pos); } .bell i.down { background: var(--neg); }
+  .bell u { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--faint); }
+  .bell u.after { background: var(--pos); } .bell u.after.down { background: var(--neg); }
+
+  /* Hareket */
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes blink { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(49, 86, 245, .35); } 100% { box-shadow: 0 0 0 8px rgba(49, 86, 245, 0); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* Duyarlı */
+  @media (max-width: 1024px) {
+    .app { grid-template-columns: 64px minmax(0, 1fr); }
+    .nav { padding-inline: var(--s-2); }
+    .brand { padding: 0; text-align: center; } .brand span, .brand b span, .menu button span, .user .who { display: none; }
+    .menu button { justify-content: center; padding: 0; }
+    .user { flex-direction: column; gap: var(--s-1); padding-inline: 0; }
+    .user .chip { font-size: 10px; padding: 0 4px; }
+    .c8, .c4 { grid-column: span 12; }
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top { flex-wrap: wrap; } .search { flex-basis: 100%; }
+  }
+  @media (max-width: 700px) {
+    .app { display: block; }
+    .nav { position: static; height: auto; flex-direction: row; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4); }
+    .brand { margin: 0; } .menu { display: flex; flex: 1; } .menu button { width: 44px; }
+    .user { margin: 0; padding: 0; border: 0; flex-direction: row; }
+    .top { position: static; padding: var(--s-3) var(--s-4); } .search { flex-wrap: wrap; } .url { flex-basis: 100%; } .search select { flex: 1; width: auto; min-width: 0; }
+    .content { padding: var(--s-4); } .card { padding: var(--s-4); }
+    .kpis, .kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .voice, .copy-row, .actions { grid-template-columns: minmax(0, 1fr); }
+    .product { flex-wrap: wrap; } .product > div { flex-basis: 60%; } h1 { font-size: var(--fs-20); }
+    .fix li { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); } .fix .arrow { display: none; } .fix .end { justify-content: flex-start; }
+  }
+
+  /* PDF */
+  #kit.pdf { display: block; background: #fff; }
+  #kit.pdf * { animation: none !important; transition: none !important; }
   #kit.pdf .no-pdf { display: none !important; }
-  @media (max-width: 600px) { .cols { grid-template-columns: 1fr; } .row { flex-direction: column; } }
+  #kit.pdf .pdf-only { display: block; }
+  #kit.pdf .stack { display: block; }
+  #kit.pdf .card, #kit.pdf #product, #kit.pdf .kpis { margin-bottom: 16px; }
+  #kit.pdf .card { padding: 16px; break-inside: avoid; }
+  #kit.pdf h1 { font-size: 20px; }
+  #kit.pdf .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  #kit.pdf .kpi { padding: 8px; } #kit.pdf .kpi .val { font-size: 14px; line-height: 20px; min-height: 24px; } #kit.pdf .kpi .val .chip { font-size: 12px; }
+  #kit.pdf .voice { grid-template-columns: repeat(3, minmax(0, 1fr)); } #kit.pdf .copy-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #kit.pdf .thumb { width: auto; max-width: 96px; }
+  #kit.pdf img.media { width: auto; height: auto; max-width: 100%; max-height: 480px; aspect-ratio: auto; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <a class="logo" href="/">TONY</a>
-    <button id="pdf" class="alt" hidden>PDF İndir</button>
+<div class="app">
+  <aside class="nav">
+    <a class="brand" href="/" aria-label="TONY ana sayfa"><b>T<span>ONY</span></b><span>Commerce Intelligence</span></a>
+    <nav class="menu" aria-label="Ana menü">
+      <button type="button" data-tab="kit" data-icon="box" aria-label="Satış Kiti" title="Satış Kiti"><span>Satış Kiti</span></button>
+      <button type="button" data-tab="live" data-icon="pulse" aria-label="Canlı Optimizasyon" title="Canlı Optimizasyon"><span>Canlı Optimizasyon</span></button>
+    </nav>
+    <div class="user">
+      <span class="avatar" aria-hidden="true">KY</span>
+      <div><div class="who">Kategori Yöneticisi</div><span id="adminBadge" class="chip accent" hidden>Admin</span></div>
+    </div>
+  </aside>
+
+  <div class="page">
+    <header class="top">
+      <form id="create" class="search">
+        <div class="url" data-icon="link"><input id="url" class="field" type="url" required maxlength="2048" placeholder="Ürün linkini yapıştırın" aria-label="Ürün linki"></div>
+        <select id="samples" class="field" aria-label="Test ürünleri"><option value="">Test ürünleri</option></select>
+        <button id="go" class="btn primary">Analiz et</button>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </header>
+
+    <main class="content">
+      <form id="login" class="card login" hidden>
+        <label><span class="label">Yönetici anahtarı</span><input id="token" class="field" type="password" required autocomplete="off"></label>
+        <button class="btn primary">Devam</button>
+      </form>
+      <div id="notice" class="card error-card" role="alert" hidden></div>
+
+      <section id="empty" class="card empty" hidden>
+        <h1>Bir ürün linki girin</h1>
+        <p class="muted">Pazar, müşteri sesi ve ürün metni tek bir satış kitinde toplanır.</p>
+        <div id="emptySamples" class="chips"></div>
+      </section>
+
+      <div id="kit" class="grid" hidden>
+        <div id="product" class="c12 box"></div>
+        <div id="kpis" class="c12 kpis box"></div>
+        <div class="c8 stack">
+          <section class="card box"><h2>Pazar kartı</h2><div id="market"></div></section>
+          <section class="card box"><h2>Müşteri sesi</h2><div id="voice"></div></section>
+        </div>
+        <div class="c4 stack">
+          <section class="card box"><h2>Ajan izi</h2><ol id="trace" class="trace"></ol><p id="traceTotal" class="muted"></p></section>
+          <section class="card box"><h2>Görsel</h2><div id="image"></div></section>
+          <section class="card box"><h2>Video</h2><div id="video"></div></section>
+        </div>
+        <section class="card c12 box"><h2>Ürün sayfası metni</h2><div id="copy"></div></section>
+        <section class="card c12 box"><h2>Müşteri sesinden aksiyonlar</h2><div id="fix" class="fix"></div></section>
+      </div>
+
+      <div id="live" hidden>
+        <p class="strip" style="margin-bottom:24px">Simülasyon verisi. Faz 2'de kendi sitenizin canlı olaylarıyla çalışır.</p>
+        <div id="liveNotice" class="card error-card" role="alert" style="margin-bottom:24px" hidden></div>
+        <div id="liveGrid" class="grid">
+          <div id="liveKpis" class="c12 kpis four box"></div>
+          <div class="c8 stack">
+            <section class="card box"><h2>Son 14 gün</h2><div id="chart"></div></section>
+            <section class="card box"><h2>Huni</h2><ul id="funnel" class="funnel"></ul></section>
+          </div>
+          <div class="c4 stack">
+            <section class="card box"><h2>Sinyaller</h2><ul id="signals" class="signals"></ul></section>
+            <section class="card box"><h2>Site içi aramalar</h2><div id="searches" class="tbl"></div></section>
+          </div>
+          <section class="card c12 box">
+            <div class="head"><h2>Önerilen aksiyonlar</h2><button id="export" type="button" class="btn sm" disabled>CMS export</button></div>
+            <div id="actions"></div>
+          </section>
+        </div>
+      </div>
+    </main>
   </div>
-
-  <form id="create" class="card" hidden>
-    <h1>Ürün linkinden Satış Kiti</h1>
-    <label for="url" class="muted">Ürün linki</label>
-    <div class="row">
-      <input id="url" type="url" required maxlength="2048" placeholder="https://...">
-      <button id="go">Satış Kiti Oluştur</button>
-    </div>
-    <label for="samples" class="muted">Test ürünleri</label>
-    <select id="samples"><option value="">Seçin</option></select>
-  </form>
-
-  <form id="login" class="card" hidden>
-    <label for="token">Yönetici anahtarı</label>
-    <div class="row">
-      <input id="token" type="password" required autocomplete="off">
-      <button>Devam</button>
-    </div>
-  </form>
-
-  <p id="msg" class="err" role="alert"></p>
-
-  <section id="traceCard" class="card" hidden><h2>Ajan izi</h2><ul id="trace" class="trace"></ul></section>
-
-  <main id="kit" hidden>
-    <section class="card" hidden><div id="product"></div></section>
-    <section class="card" hidden><h2>Pazar kartı</h2><div id="market"></div></section>
-    <section class="card" hidden><h2>Müşteri sesi</h2><div id="voice"></div></section>
-    <section class="card" hidden><h2>Ürün sayfası metni</h2><div id="copy"></div></section>
-    <section class="card" hidden><h2>Fırsatlar</h2><div id="fix"></div></section>
-    <section class="card" hidden><h2>Görsel</h2><div id="image"></div></section>
-    <section class="card" hidden><h2>Video</h2><div id="video"></div></section>
-  </main>
 </div>
 
 <script>
+/* ---------- Sabitler ---------- */
 const SAMPLES = [
   ['Apple AirPods Pro 2', 'https://www.hepsiburada.com/apple-airpods-pro-2-nesil-magsafe-sarj-kutusu-usb-c-mtjv3tu-a-pm-HBC00004XM0O7'],
   ['Philips Airfryer XXL', 'https://www.trendyol.com/philips/premium-airfryer-xxl-rapid-air-teknolojisi-7-2-lt-1-4-kg-fat-removal-teknolojisi-hd9650-90-p-14262809'],
@@ -118,222 +378,171 @@ const SAMPLES = [
   ['JBL Flip 6', 'https://www.vatanbilgisayar.com/jbl-flip6-bluetooth-hoparlor-siyah.html'],
 ];
 const STEPS = {
-  origin: 'Scrape.do: ürün sayfası', call1: 'Wiro: ürün analizi', 'call1-slug': 'Wiro: linkten ürün analizi',
-  yorumlar: 'Scrape.do: yorumlar', 'rakip-1': 'Scrape.do: rakip 1', 'rakip-2': 'Scrape.do: rakip 2', call2: 'Wiro: satış kiti',
-  'fal-image': 'fal: görsel', 'fal-video': 'fal: video',
+  origin: 'Ürün sayfası', call1: 'Ürün analizi', 'call1-slug': 'Linkten ürün analizi', yorumlar: 'Yorumlar',
+  'rakip-1': 'Rakip 1', 'rakip-2': 'Rakip 2', call2: 'Satış kiti yazımı', 'fal-image': 'Görsel üretimi', 'fal-video': 'Video üretimi',
 };
-const ICONS = { ok: '✓', error: '✗', partial: '!', skipped: '–', running: '…' };
+const TRACE_ICON = { ok: '✓', running: '•', error: '×', partial: '!', skipped: '–' };
+const TRACE_TEXT = { ok: 'tamamlandı', running: 'çalışıyor', error: 'hata', partial: 'kısmi', skipped: 'atlandı' };
+const SIGNALS = {
+  conversionDrop: 'Dönüşüm düşüşü', priceGap: 'Fiyat farkı', stockRisk: 'Stok riski',
+  unansweredComplaint: 'Yanıtsız şikâyet', zeroResultSearch: 'Sonuçsuz arama', watch: 'İzlenen metrik',
+};
+const SEVERITY = { 3: ['neg', 'Yüksek önem'], 2: ['warn', 'Orta önem'], 1: ['', 'Düşük önem'] };
+const ACTION_TYPES = { price: ['Fiyat', 'accent'], stock: ['Stok', 'warn'], content: ['İçerik', 'pos'], category: ['Kategori', ''] };
+const METRICS = { conversion: 'dönüşüm', revenue: 'gelir' };
+const ICONS = {
+  box: 'M3 7l9-4 9 4v10l-9 4-9-4V7zm0 0l9 4 9-4M12 11v10',
+  pulse: 'M3 12h4l3-8 4 16 3-8h4',
+  link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+  check: 'M5 12l5 5 9-10',
+  alert: 'M12 4l9 16H3l9-16zM12 10v4M12 17v.01',
+  ask: 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  idea: 'M5 12h14M12 5v14',
+};
 const POLL_MS = 2000;
+const LIVE_MS = 3000;
 const MAX_POLL_MS = 20 * 60000;
+const RECENT = 5;
 
+/* ---------- Durum ---------- */
 const $ = (id) => document.getElementById(id);
 const jobId = location.pathname.match(/^\/kit\/([^/]+)/)?.[1];
 const wantsAdmin = new URLSearchParams(location.search).get('admin') === '1';
-const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
-const seen = new Map();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rejectKey = `tonyRejected:${jobId}`;
+const rejected = new Set(JSON.parse(sessionStorage.getItem(rejectKey) || '[]'));
 const drawn = {};
-let job = null;
+const shown = new Set();
+const seen = new Map();
+const drafts = {};
+const busy = new Set();
+const actionErrors = {};
+let job = jobId ? { status: 'running', trace: [] } : null;
+let live = null;
+let liveTimer = null;
+let liveLoading = false;
 let editing = null;
+let othersOpen = false;
+let animate = false;
+let tab = location.hash === '#live' ? 'live' : 'kit';
 let token = wantsAdmin ? sessionStorage.getItem('tonyToken') : null;
 
+/* ---------- Yardımcılar ---------- */
+const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+const flat = (kids) => kids.flat(Infinity).filter((k) => k != null && k !== false && k !== '');
+const nf = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d });
+const pct = (n, d = 2) => `%${nf(n, d)}`;
+const plain = (v) => (v == null || v === '' ? '—' : Array.isArray(v) ? v.map(plain).join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
+
 function h(tag, props, ...kids) {
-  const el = Object.assign(document.createElement(tag), props);
-  el.append(...kids.flat().filter((k) => k != null && k !== false && k !== ''));
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null) continue;
+    if (k.includes('-') || k === 'role') el.setAttribute(k, v); else el[k] = v;
+  }
+  el.append(...flat(kids));
   return el;
 }
+
+function s(tag, attrs, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  el.append(...flat(kids));
+  return el;
+}
+
+const icon = (name, size = 16) => s('svg', {
+  width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+  'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+}, s('path', { d: ICONS[name] }));
+
+const chip = (text, tone = '') => h('span', { className: `chip ${tone}` }, text);
+const btn = (text, onclick, cls = '') => h('button', { type: 'button', className: `btn ${cls}`, onclick }, text);
 
 function safeUrl(v) {
   if (typeof v !== 'string' || !/^(https?:\/\/|\/(?!\/))/i.test(v)) return null;
   try { return new URL(v, location.origin).href; } catch { return null; }
 }
 
+function hostOf(v) {
+  const href = safeUrl(v);
+  return href ? new URL(href).hostname.replace(/^www\./, '') : '';
+}
+
 function link(v, label) {
   const href = safeUrl(v);
-  if (!href) return v ? h('span', { className: 'muted' }, String(v)) : null;
-  return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label || new URL(href).hostname.replace(/^www\./, ''));
+  if (!href) return v ? h('span', {}, String(v)) : null;
+  return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label || hostOf(v));
+}
+
+function sourceIcon(v) {
+  const href = safeUrl(v);
+  if (!href) return null;
+  return [
+    h('a', { className: 'no-pdf', href, target: '_blank', rel: 'noopener noreferrer', title: hostOf(v), 'aria-label': `Kaynak: ${hostOf(v)}` }, icon('out', 14)),
+    h('span', { className: 'pdf-only muted' }, hostOf(v)),
+  ];
 }
 
 function toNum(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-  let s = String(v ?? '').match(/\d[\d.,]*/)?.[0];
-  if (!s) return null;
-  const i = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
-  const decimal = i >= 0 && /^\d{1,2}$/.test(s.slice(i + 1));
-  s = decimal ? `${s.slice(0, i).replace(/[.,]/g, '')}.${s.slice(i + 1)}` : s.replace(/[.,]/g, '');
-  return Number(s);
+  const m = String(v ?? '').match(/\d[\d.,]*/)?.[0];
+  if (!m) return null;
+  const i = Math.max(m.lastIndexOf('.'), m.lastIndexOf(','));
+  const decimal = i >= 0 && /^\d{1,2}$/.test(m.slice(i + 1));
+  return Number(decimal ? `${m.slice(0, i).replace(/[.,]/g, '')}.${m.slice(i + 1)}` : m.replace(/[.,]/g, ''));
+}
+
+function currency() {
+  const cur = job?.product?.cur;
+  return !cur || /^(TRY|TL|₺)$/i.test(cur) ? 'TL' : cur;
 }
 
 function money(v) {
   const n = toNum(v);
-  if (n == null) return '—';
-  const cur = job.product?.cur;
-  return `${n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${!cur || /^(TRY|TL|₺)$/i.test(cur) ? 'TL' : cur}`;
+  return n == null ? '—' : `${nf(n, 2)} ${currency()}`;
 }
 
-function stockText(v) {
-  const s = String(v ?? '').trim();
-  if (v === true || /in[\s_-]*stock/i.test(s)) return 'Stokta';
-  if (v === false || /out[\s_-]*of[\s_-]*stock|sold[\s_-]*out/i.test(s)) return 'Tükendi';
-  return !s || /^(unknown|null)$/i.test(s) ? 'Bilinmiyor' : s;
+function stockChip(v) {
+  const t = String(v ?? '').trim();
+  if (v === true || /in[\s_-]*stock|^(var|stokta)$/i.test(t)) return chip('Stokta', 'pos');
+  if (v === false || /out[\s_-]*of[\s_-]*stock|sold[\s_-]*out|tükendi|stokta yok|^yok$/i.test(t)) return chip('Tükendi', 'neg');
+  if (/limited|low[\s_-]*stock/i.test(t)) return chip('Sınırlı stok', 'warn');
+  if (/pre[\s_-]*order/i.test(t)) return chip('Ön sipariş', 'warn');
+  return chip(!t || /^(unknown|null)$/i.test(t) ? 'Bilinmiyor' : t);
 }
 
-function draw(id, data, build) {
-  const key = JSON.stringify(data) ?? '';
+function count(n, fmt) {
+  const el = h('span', {}, fmt(n));
+  if (!animate || calm) return el;
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min((now - start) / 600, 1);
+    el.textContent = t < 1 ? fmt(n * (1 - (1 - t) ** 3)) : fmt(n);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return el;
+}
+
+const skeleton = (big) => (big ? [h('div', { className: 'sk big' })] : [1, 2, 3].map(() => h('div', { className: 'sk' })));
+
+function draw(id, data, build, { loading = false, big = false } = {}) {
+  const key = data == null ? `bos:${loading}` : JSON.stringify(data);
   if (drawn[id] === key) return;
   drawn[id] = key;
-  const kids = data == null ? [] : build().filter(Boolean);
+  const box = $(id).closest('.box');
+  animate = data != null && !shown.has(id);
+  const kids = data != null ? flat([build()]) : loading ? skeleton(big) : [];
   $(id).replaceChildren(...kids);
-  $(id).closest('.card').hidden = !kids.length;
-}
-
-function drawTrace() {
-  const now = Date.now();
-  $('traceCard').hidden = !job.trace?.length;
-  $('trace').replaceChildren(...list(job.trace).map((t, i) => {
-    if (!seen.has(i)) seen.set(i, now);
-    const ms = t.status === 'running' ? now - seen.get(i) : t.ms;
-    const unit = /^(origin|rakip|yorumlar)/.test(t.step) ? 'kredi' : 'maliyet';
-    return h('li', {},
-      h('b', { className: `s-${t.status}`, title: t.status }, ICONS[t.status] || '•'),
-      h('span', { className: 'src' }, STEPS[t.step] || t.step, ' ', link(t.sourceUrl)),
-      h('span', { className: 'num' }, [t.cost ? `${t.cost} ${unit}` : '', ms ? `${(ms / 1000).toFixed(1)} sn` : ''].filter(Boolean).join(' · ')));
-  }));
-}
-
-function productView() {
-  const p = job.product;
-  const facts = [
-    toNum(p.price) != null && money(p.price),
-    `Stok: ${stockText(p.stock)}`,
-    p.rating != null && `Puan: ${p.rating}${p.rc != null ? ` (${p.rc} değerlendirme)` : ''}`,
-  ].filter(Boolean);
-  return [
-    h('h1', {}, p.name || 'Ürün'),
-    facts.length && h('p', {}, facts.join(' · ')),
-    list(p.specs).length && h('ul', {}, list(p.specs).map((s) => h('li', {}, String(s)))),
-  ];
-}
-
-function rangeBar(rows) {
-  const prices = rows.filter((r) => r.match === true).map((r) => toNum(r.price)).filter((n) => n > 0);
-  if (!prices.length) return null;
-  const min = Math.min(...prices), max = Math.max(...prices), price = toNum(job.product?.price);
-  const lo = Math.min(min, price ?? min), hi = Math.max(max, price ?? max);
-  const bar = h('div', { className: 'bar' });
-  if (price != null) {
-    const pct = hi > lo ? ((price - lo) / (hi - lo)) * 100 : 50;
-    const pos = pct < 34 ? 'ucuz' : pct > 66 ? 'pahalı' : 'orta';
-    const mark = h('div', { className: 'mark' });
-    const label = h('div', { className: 'mark-label' }, `Bu ürün: ${money(price)} (${pos})`);
-    mark.style.left = `${pct}%`;
-    if (pct > 50) label.style.right = `${100 - pct}%`; else label.style.left = `${pct}%`;
-    bar.append(mark, label);
+  box.hidden = !kids.length;
+  if (animate) {
+    shown.add(id);
+    box.classList.add('in');
   }
-  return h('div', { className: 'range' }, bar,
-    h('div', { className: 'ends' }, h('span', {}, money(lo)), h('span', {}, money(hi))));
-}
-
-function marketView() {
-  const rows = list(job.market.m);
-  return [
-    rows.length
-      ? h('div', { className: 'tbl' }, h('table', {},
-        h('thead', {}, h('tr', {}, ['Site', 'Fiyat', 'Stok', 'Eşleşme'].map((t) => h('th', {}, t)))),
-        h('tbody', {}, rows.map((r) => h('tr', { className: r.match === false ? 'off' : '' },
-          h('td', {}, link(r.url, r.site) || r.site || '—'),
-          h('td', {}, money(r.price)),
-          h('td', {}, stockText(r.stock)),
-          h('td', {}, r.match === true ? 'Aynı ürün' : r.match === false ? 'Farklı ürün' : '—'))))))
-      : h('p', { className: 'muted' }, 'Rakip fiyatı bulunamadı.'),
-    rangeBar(rows),
-  ];
-}
-
-function voiceView() {
-  const { plus, minus, faq, note } = job.voice;
-  const group = (title, items, key) => h('div', {}, h('h3', {}, title), list(items).length
-    ? h('ul', {}, list(items).map((x) => h('li', {}, String(x[key] ?? ''), x.n != null && ` (${x.n} yorum)`, ' ', link(x.src))))
-    : h('p', { className: 'muted' }, 'Veri yok.'));
-  return [
-    note && h('p', { className: 'muted' }, String(note)),
-    h('div', { className: 'cols' }, group('Artılar', plus, 't'), group('Eksiler', minus, 't')),
-    group('Sorular', faq, 'q'),
-  ];
-}
-
-function copyField(field, title, original, max) {
-  const approved = job.approved?.[field];
-  const value = approved ?? original;
-  if (value == null && !token) return null;
-  const text = value == null ? '' : String(value);
-  const box = h('div', {}, h('h3', {}, title, ' ', approved != null && h('span', { className: 'tag' }, 'Onaylı')));
-  if (token && editing === field) {
-    const area = h('textarea', { value: text, maxLength: max, ariaLabel: title });
-    box.append(
-      h('p', { className: 'text pdf-only' }, text),
-      h('div', { className: 'no-pdf' }, area, h('div', { className: 'acts' },
-        h('button', { type: 'button', onclick: (e) => approve(field, area.value, e.target) }, 'Kaydet ve onayla'),
-        h('button', { type: 'button', className: 'alt', onclick: () => { editing = null; drawCopy(); } }, 'Vazgeç'))));
-    return box;
-  }
-  box.append(h('p', { className: 'text' }, text || '—'));
-  if (token) {
-    box.append(h('div', { className: 'acts no-pdf' },
-      approved == null && text && h('button', { type: 'button', onclick: (e) => approve(field, text, e.target) }, 'Onayla'),
-      h('button', { type: 'button', className: 'alt', onclick: () => { editing = field; drawCopy(); } }, 'Düzenle')));
-  }
-  return box;
-}
-
-function drawCopy() {
-  const c = job.copy;
-  draw('copy', c && { c, a: job.approved, editing, admin: !!token }, () => {
-    const check = Array.isArray(c.check) ? c.check.join(', ') : c.check;
-    return [
-      copyField('copy.title', 'Başlık', c.title, 90),
-      copyField('copy.short', 'Kısa açıklama', c.short, 300),
-      copyField('copy.faqA.q', 'Soru', c.faqA?.q, 1000),
-      copyField('copy.faqA.a', 'Cevap', c.faqA?.a, 1000),
-      token && check && !/^yok\.?$/i.test(String(check).trim())
-        && h('p', { className: 'err no-pdf' }, `Özelliklerde olmayan iddia: ${typeof check === 'object' ? JSON.stringify(check) : check}`),
-    ];
-  });
-}
-
-function videoView() {
-  const v = job.video;
-  const url = safeUrl(v.url);
-  const cover = safeUrl(job.image) || safeUrl(job.product?.img);
-  if (v.status === 'done' && url) {
-    return [
-      h('video', { className: 'no-pdf', src: url, controls: true, playsInline: true, poster: cover || '' }),
-      h('div', { className: 'pdf-only' },
-        cover && h('img', { src: cover, alt: 'Video kapağı' }),
-        h('p', {}, 'Video: ', link(url, url))),
-    ];
-  }
-  const ended = { done: 'Deneme modu: video üretilmedi.', error: 'Video üretilemedi.', skipped: 'Video atlandı.' }[v.status];
-  if (ended) return [h('p', { className: 'muted' }, ended)];
-  const text = v.status === 'running' ? 'Adım 2/2: video üretiliyor' : 'Adım 1/2: görsel hazırlanıyor';
-  return [h('p', { className: 'muted' }, text), h('progress', { className: 'no-pdf', ariaLabel: text })];
-}
-
-function render() {
-  $('kit').hidden = false;
-  drawTrace();
-  draw('product', job.product, productView);
-  draw('video', job.video && { v: job.video, i: job.image, p: job.product?.img }, videoView);
-  draw('image', safeUrl(job.image), () => [
-    h('img', { src: safeUrl(job.image), alt: job.product?.name || 'Ürün görseli' }),
-    h('p', { className: 'muted' }, 'Yapay zekâ ile üretilmiş sahne görseli'),
-  ]);
-  draw('market', job.market && { m: job.market, p: job.product }, marketView);
-  draw('voice', job.voice, voiceView);
-  drawCopy();
-  draw('fix', job.fix, () => [list(job.fix).length
-    ? h('ul', {}, list(job.fix).map((f) => h('li', {}, h('b', {}, String(f.issue ?? '')), f.action && `: ${f.action}`)))
-    : h('p', { className: 'muted' }, 'Öneri yok.')]);
-  $('pdf').hidden = job.status !== 'done';
+  animate = false;
 }
 
 async function api(path, opts) {
@@ -346,77 +555,716 @@ async function api(path, opts) {
 const post = (path, body, headers) => api(path, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
 });
+const adminPost = (path, body) => post(path, body, { Authorization: `Bearer ${token}` });
 
-async function approve(field, value, btn) {
-  if (!value.trim()) { $('msg').textContent = 'Boş metin onaylanamaz.'; return; }
-  btn.disabled = true;
-  $('msg').textContent = '';
-  try {
-    const r = await post(`/api/kit/${jobId}/approve`, { field, value: value.trim() }, { Authorization: `Bearer ${token}` });
-    job.approved = r.approved;
-    if (editing === field) editing = null;
-    drawCopy();
-  } catch (e) {
-    btn.disabled = false;
-    $('msg').textContent = e.message;
-    if (e.code === 401) {
-      sessionStorage.removeItem('tonyToken');
-      token = null;
-      editing = null;
-      $('login').hidden = false;
-      $('msg').textContent = 'Anahtar geçersiz, yeniden girin.';
-      drawCopy();
-      $('token').focus();
+/* ---------- Kabuk: durum, bildirim, sekme ---------- */
+function setStatus(state) {
+  if ($('status').dataset.state === state) return;
+  $('status').dataset.state = state;
+  const [text, tone] = { idle: ['Hazır', ''], running: ['Analiz ediliyor', 'accent'], done: ['Tamamlandı', 'pos'], error: ['Hata', 'neg'] }[state];
+  $('status').replaceChildren(h('span', { className: `dot ${tone}` }), h('span', {}, text,
+    state === 'running' && h('span', { className: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
+}
+
+function notify(title, message, retry, id = 'notice') {
+  $(id).hidden = !title;
+  $(id).replaceChildren(...flat([title && [
+    h('h2', {}, title), h('p', {}, message), retry && btn('Tekrar dene', retry, 'sm'),
+  ]]));
+}
+
+function showTab(next) {
+  tab = next;
+  history.replaceState(null, '', location.pathname + location.search + (tab === 'live' ? '#live' : ''));
+  for (const b of document.querySelectorAll('[data-tab]')) {
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  $('empty').hidden = !!job;
+  $('kit').hidden = !job || tab !== 'kit';
+  $('live').hidden = !job || tab !== 'live';
+  if (job && tab === 'live') pollLive();
+}
+
+function adminState() {
+  $('adminBadge').hidden = !wantsAdmin;
+  $('login').hidden = !wantsAdmin || !!token || !jobId;
+}
+
+function authFailed() {
+  sessionStorage.removeItem('tonyToken');
+  token = null;
+  editing = null;
+  adminState();
+  notify('Yönetici anahtarı geçersiz', 'Anahtarı yeniden girin.');
+  drawCopy();
+  drawFix();
+  drawActions();
+  $('token').focus();
+}
+
+/* ---------- Satış Kiti: ürün ve KPI ---------- */
+const originUrl = () => list(job?.trace).find((t) => t.step === 'origin')?.sourceUrl;
+
+function marketStats() {
+  const own = hostOf(originUrl());
+  const price = toNum(job.product?.price);
+  const rivals = list(job.market?.m)
+    .filter((r) => r.match === true && (!own || hostOf(r.url) !== own))
+    .map((r) => ({ site: r.site || hostOf(r.url), price: toNum(r.price) })).filter((r) => r.price > 0);
+  const all = [...rivals.map((r) => r.price), ...(price > 0 ? [price] : [])];
+  const lo = Math.min(...all), hi = Math.max(...all);
+  const at = (n) => (hi > lo ? ((n - lo) / (hi - lo)) * 100 : 50);
+  const pos = price > 0 && rivals.length ? (at(price) < 34 ? 'Ucuz' : at(price) > 66 ? 'Pahalı' : 'Orta') : null;
+  return { price, rivals, lo, hi, at, pos };
+}
+
+function productView() {
+  const p = job.product;
+  const img = safeUrl(p.img) || safeUrl(job.image);
+  const pdf = btn('PDF indir', savePdf, 'no-pdf');
+  pdf.id = 'pdf';
+  pdf.disabled = job.status !== 'done';
+  return h('div', { className: 'product' },
+    img && h('img', { className: 'thumb', referrerPolicy: 'no-referrer', alt: '', onerror: (e) => e.target.remove(), src: img }),
+    h('div', {}, h('h1', {}, p.name || 'Ürün'),
+      h('div', { className: 'meta' }, p.brand && h('span', {}, p.brand), p.brand && '·', originUrl() && h('span', { className: 'chip' }, link(originUrl())))),
+    pdf);
+}
+
+const kpi = (label, value, note, extra) => h('div', { className: 'kpi' },
+  h('div', { className: 'label' }, label), h('div', { className: 'val' }, value ?? '—'), h('div', { className: 'muted' }, note), extra);
+
+function kpiView() {
+  const p = job.product;
+  const m = marketStats();
+  const rating = toNum(p.rating);
+  const src = list(job.trace).map((t) => String(t.step).match(/^(\d+)\/(\d+) kaynak$/)).find(Boolean);
+  const waiting = job.status === 'running' ? 'Hesaplanıyor' : 'Eşleşen rakip bulunamadı';
+  const n = m.rivals.length;
+  return [
+    kpi('Fiyatımız', m.price != null && count(m.price, money), m.price != null ? 'Ürün sayfasındaki fiyat' : 'Sayfada fiyat okunamadı'),
+    kpi('Piyasa aralığı', n ? `${nf(m.lo, 2)} – ${money(m.hi)}` : null, n ? `Biz ve ${n} eşleşen teklif` : waiting),
+    kpi('Konum', m.pos ? chip(m.pos, { Ucuz: 'pos', Orta: 'accent', Pahalı: 'neg' }[m.pos]) : null, m.pos ? 'Piyasa aralığındaki yerimiz' : waiting),
+    kpi('Puan', rating != null && [count(rating, (v) => nf(v, 1)), ' ★'], p.rc != null ? `${plain(p.rc)} yorum` : 'Yorum sayısı yok'),
+    kpi('Doğrulanan kaynak', src && [count(Number(src[1]), (v) => nf(v)), ` / ${src[2]}`], src ? 'Okunan ürün ve rakip sayfası' : 'Kaynaklar okunuyor'),
+  ].map((el) => {
+    const val = el.querySelector('.val');
+    if (!val.childNodes.length) val.textContent = '—';
+    return el;
+  });
+}
+
+/* ---------- Satış Kiti: pazar ---------- */
+function rangeBar() {
+  const { price, rivals, lo, hi, at } = marketStats();
+  if (!rivals.length) return null;
+  const bar = h('div', { className: 'bar' }, rivals.map((r) => h('span', { className: 'pt', title: `${r.site}: ${money(r.price)}`, style: `left:${at(r.price)}%` })));
+  if (price > 0) {
+    const x = at(price);
+    bar.append(h('span', { className: 'pt own', style: `left:${x}%` }),
+      h('span', { className: 'own-label', style: x > 50 ? `right:calc(${100 - x}% - 8px)` : `left:calc(${x}% - 8px)` }, `Biz: ${money(price)}`));
+  }
+  return h('div', { className: 'range' }, bar, h('div', { className: 'ends' }, h('span', {}, money(lo)), h('span', {}, money(hi))));
+}
+
+function marketView() {
+  const rows = list(job.market.m);
+  if (!rows.length) return h('p', { className: 'blank' }, 'Rakip fiyatı bulunamadı');
+  return [
+    h('div', { className: 'tbl' }, h('table', {},
+      h('thead', {}, h('tr', {}, h('th', {}, 'Site'), h('th', { className: 'r' }, 'Fiyat'), h('th', {}, 'Stok'), h('th', {}, 'Eşleşme'))),
+      h('tbody', {}, rows.map((r) => {
+        const site = String(r.site || hostOf(r.url) || '—');
+        return h('tr', {},
+          h('td', {}, h('div', { className: 'site' }, h('span', { className: 'avatar', 'aria-hidden': 'true' }, site[0].toLocaleUpperCase('tr')), link(r.url, site) || site)),
+          h('td', { className: 'r' }, money(r.price)),
+          h('td', {}, stockChip(r.stock)),
+          h('td', {}, r.match === true ? chip('Aynı ürün', 'pos') : r.match === false ? chip('Farklı ürün') : '—'));
+      })))),
+    rangeBar(),
+  ];
+}
+
+/* ---------- Satış Kiti: müşteri sesi ---------- */
+function voiceView() {
+  const { plus, minus, faq } = job.voice;
+  if (![plus, minus, faq].some((v) => list(v).length)) return h('p', { className: 'blank' }, 'Bu ürün için yorum bulunamadı');
+  const group = (title, tone, items, key) => h('div', {},
+    h('h3', {}, h('span', { className: `dot ${tone}` }), title),
+    list(items).length
+      ? h('ul', {}, list(items).map((x) => h('li', {}, plain(x[key]),
+        h('div', { className: 'chips' }, x.n != null && chip(`${x.n} yorum`), sourceIcon(x.src)))))
+      : h('p', { className: 'muted' }, 'Kayıt yok'));
+  return h('div', { className: 'voice' },
+    group('Övülenler', 'pos', plus, 't'), group('Şikâyetler', 'neg', minus, 't'), group('Sorular', 'accent', faq, 'q'));
+}
+
+/* ---------- Satış Kiti: ajan izi ---------- */
+const elapsed = (i) => Date.now() - (seen.get(i) ?? Date.now());
+const seconds = (ms) => `${nf(ms / 1000, 1)} sn`;
+
+function traceView() {
+  const all = list(job.trace);
+  const credits = all.filter((t) => /^(origin|rakip|yorumlar)/.test(t.step)).reduce((n, t) => n + (Number(t.cost) || 0), 0);
+  $('traceTotal').textContent = `Toplam: ${nf(credits, 2)} kredi · ${seconds(all.reduce((n, t) => n + (t.ms || 0), 0))}`;
+  $('traceTotal').title = 'Adım sürelerinin toplamı; paralel adımlar ayrı ayrı sayılır';
+  return all.map((t, i) => {
+    const sources = String(t.step).match(/^(\d+)\/\d+ kaynak$/);
+    const status = sources ? (Number(sources[1]) >= 2 ? 'ok' : 'partial') : t.status;
+    const skipped = status === 'skipped';
+    const unit = /^(origin|rakip|yorumlar)/.test(t.step) ? 'kredi' : 'maliyet';
+    const running = t.status === 'running';
+    const time = running ? h('span', { 'data-run': i }, seconds(elapsed(i))) : t.ms ? h('span', {}, seconds(t.ms)) : null;
+    const parts = [time, t.cost ? `${nf(t.cost, 4)} ${unit}` : null, link(t.sourceUrl)].filter(Boolean);
+    return h('li', {},
+      h('span', { className: `ico ${status}`, role: 'img', 'aria-label': TRACE_TEXT[status] || status }, TRACE_ICON[status] || '•'),
+      h('div', { className: `body ${skipped ? 'off' : ''}` }, sources ? `${sources[1]} kaynak doğrulandı` : STEPS[t.step] || t.step, skipped && ' · atlandı',
+        t.note && h('div', {}, t.note),
+        parts.length > 0 && h('div', {}, parts.flatMap((x, k) => (k ? [' · ', x] : [x]))),
+        t.error && h('div', { className: 'err' }, t.error)));
+  });
+}
+
+function tick() {
+  for (const el of document.querySelectorAll('[data-run]')) el.textContent = seconds(elapsed(Number(el.dataset.run)));
+  const bar = $('videoBar');
+  if (!bar) return;
+  const i = list(job.trace).findLastIndex((t) => /^fal-/.test(t.step) && t.status === 'running');
+  const ms = i < 0 ? 0 : elapsed(i);
+  const half = job.video?.status === 'running' ? 35 : 0;
+  bar.style.width = `${half + (half ? 60 : 35) * (1 - Math.exp(-ms / (half ? 90000 : 30000)))}%`;
+  $('videoTime').textContent = `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+}
+
+/* ---------- Satış Kiti: görsel ve video ---------- */
+const mediaEnded = () => ['done', 'error', 'skipped'].includes(job.video?.status);
+
+function imageView() {
+  const src = safeUrl(job.image);
+  if (!src) return h('p', { className: 'blank' }, job.video?.status === 'error' ? 'Görsel üretilemedi' : 'Görsel atlandı');
+  return [
+    h('img', { className: 'media', src, alt: job.product?.name || 'Ürün görseli' }),
+    h('p', { className: 'muted' }, 'AI ile üretildi · ürün değiştirilmedi'),
+  ];
+}
+
+function videoView() {
+  const v = job.video;
+  const url = safeUrl(v.url);
+  const cover = safeUrl(job.image) || safeUrl(job.product?.img);
+  if (v.status === 'done' && url) {
+    return [
+      h('video', { className: 'media no-pdf', src: url, controls: true, playsInline: true, preload: 'metadata', poster: cover || '' }),
+      h('div', { className: 'pdf-only' }, cover && h('img', { className: 'media', src: cover, alt: 'Video kapağı' }), h('p', {}, 'Video: ', link(url, url))),
+    ];
+  }
+  const ended = { done: 'Deneme modu: video üretilmedi', error: 'Video üretilemedi', skipped: 'Video atlandı' }[v.status];
+  if (ended) return h('p', { className: 'blank' }, ended);
+  const text = v.status === 'running' ? 'Video üretiliyor' : 'Önce görsel hazırlanıyor';
+  return [
+    h('div', { className: 'between' }, h('span', {}, text), h('span', { id: 'videoTime', className: 'muted' }, '0:00')),
+    h('div', { className: 'progress', role: 'progressbar', 'aria-label': text }, h('i', { id: 'videoBar', style: 'width:0%' })),
+    h('p', { className: 'muted' }, 'İlerleme süreye göre tahminidir.'),
+  ];
+}
+
+/* ---------- Müşteri sesi eşleştirme ---------- */
+const STOP = new Set(['ürün', 'ürünü', 'daha', 'için', 'gibi', 'kadar', 'olara', 'olduğ', 'değil', 'nasıl', 'hangi', 'mıdır', 'midir', 'fazla', 'bazı', 'biraz', 'sonra', 'müşte', 'kulla', 'yorum']);
+
+function stems(t) {
+  const words = plain(t).toLocaleLowerCase('tr').match(/\p{L}{4,}/gu) ?? [];
+  return new Set(words.map((w) => w.slice(0, 5)).filter((w) => !STOP.has(w)));
+}
+
+function overlap(a, b) {
+  const x = stems(a), y = stems(b);
+  const size = Math.min(x.size, y.size);
+  return size ? [...x].filter((w) => y.has(w)).length / size : 0;
+}
+
+function voiceMatch(text, kinds) {
+  return kinds.flatMap((kind) => list(job.voice?.[kind]).map((x) => ({ kind, t: plain(x.t ?? x.q), n: toNum(x.n), src: x.src })))
+    .map((x) => ({ ...x, score: overlap(x.t, text) })).filter((x) => x.score >= 0.5)
+    .sort((a, b) => b.score - a.score || (b.n ?? 0) - (a.n ?? 0));
+}
+
+/* ---------- Satış Kiti: ürün metni ---------- */
+function whyView(text) {
+  const hits = voiceMatch(text, ['plus', 'minus', 'faq']).slice(0, 2);
+  return h('div', { className: 'why' }, h('b', {}, 'Neden?'), hits.length
+    ? hits.map((x) => [chip(`${x.t}${x.n != null ? ` · ${x.n} yorum` : ''}`, { plus: 'pos', minus: 'neg', faq: 'accent' }[x.kind]), sourceIcon(x.src)])
+    : 'Eşleşen müşteri yorumu yok');
+}
+
+function diffView(current, text) {
+  if (!current) return text;
+  const norm = (w) => w.toLocaleLowerCase('tr').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const old = new Set(current.split(/\s+/).map(norm));
+  return text.split(/(\s+)/).map((w) => (norm(w) && !old.has(norm(w)) ? h('mark', {}, w) : w));
+}
+
+function copyButton(text, title) {
+  const b = h('button', { type: 'button', className: 'icon-btn no-pdf' });
+  const label = (name, tip) => {
+    b.replaceChildren(icon(name));
+    b.title = tip;
+    b.setAttribute('aria-label', `${tip}: ${title}`);
+  };
+  label('copy', 'Kopyala');
+  b.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      label('check', 'Kopyalandı');
+      setTimeout(label, 1500, 'copy', 'Kopyala');
+    } catch {
+      notify('Kopyalanamadı', 'Tarayıcı panoya erişime izin vermedi.');
+    }
+  };
+  return b;
+}
+
+function setRejected(field, on) {
+  if (on) rejected.add(field); else rejected.delete(field);
+  sessionStorage.setItem(rejectKey, JSON.stringify([...rejected]));
+  drawCopy();
+}
+
+function copyField(field, title, current, original, { limit, blank, why } = {}) {
+  const approved = job.approved?.[field];
+  const value = approved ?? original;
+  if (value == null && !token) return null;
+  const text = value == null ? '' : plain(value);
+  const off = approved == null && rejected.has(field);
+  const counter = limit && chip('');
+  const measure = (t) => {
+    if (!counter) return;
+    counter.textContent = `${t.length}/${limit}`;
+    counter.className = `chip ${t.length > limit ? 'warn' : ''}`;
+  };
+  measure(token && editing === field ? drafts[field] ?? text : text);
+  const pane = h('div', { className: `pane new ${off ? 'rejected' : ''}` },
+    h('h3', {}, `TONY önerisi · ${title}`, h('span', { className: 'chips' }, counter,
+      approved != null ? chip('Onaylandı', 'pos') : off && chip('Reddedildi', 'neg'), text && copyButton(text, title))));
+  if (token && editing === field) {
+    const area = h('textarea', { className: 'field', value: drafts[field] ?? text, maxLength: 1000, 'aria-label': title, oninput: (e) => { drafts[field] = e.target.value; measure(e.target.value); } });
+    pane.append(h('p', { className: 'text pdf-only' }, text), h('div', { className: 'no-pdf' }, area, h('div', { className: 'acts' },
+      btn('Kaydet ve onayla', (e) => approveField(field, area.value, e.currentTarget), 'primary sm'),
+      btn('Vazgeç', () => { editing = null; delete drafts[field]; drawCopy(); }, 'sm'))));
+  } else {
+    pane.append(h('p', { className: 'text' }, text ? diffView(current, text) : '—'));
+    if (token) {
+      pane.append(h('div', { className: 'acts no-pdf' }, off ? btn('Reddi geri al', () => setRejected(field, false), 'sm') : flat([
+        approved == null && text && btn('Onayla', (e) => approveField(field, text, e.currentTarget), 'primary sm'),
+        btn('Düzenle', () => { editing = field; drawCopy(); $('copy').querySelector('textarea')?.focus(); }, 'sm'),
+        approved == null && text && btn('Reddet', () => setRejected(field, true), 'sm'),
+      ])));
     }
   }
+  return h('div', { className: 'copy-row' }, whyView(why ?? text),
+    h('div', { className: 'pane old' }, h('h3', {}, `Mevcut · ${title}`), current ? h('p', { className: 'text' }, current) : blank || 'Mevcut metin verisi yok'), pane);
 }
 
-async function poll(started = Date.now()) {
+function drawCopy() {
+  const c = job?.copy;
+  const data = c && { c, p: job.product, v: job.voice, a: job.approved, editing, admin: !!token, r: [...rejected] };
+  draw('copy', data, () => {
+    const p = job.product ?? {};
+    const faqText = `${plain(c.faqA?.q)} ${plain(c.faqA?.a)}`;
+    const qa = list(job.voice?.qa).map((x) => ({ ...x, score: overlap(x.q, faqText) })).sort((a, b) => b.score - a.score)[0];
+    const faqOpts = () => ({ why: faqText, blank: Array.isArray(job.voice?.qa) && !qa && chip('Ürün sayfasında SSS yok — fırsat', 'warn') });
+    const check = [c.check ?? []].flat().map(plain).filter((t) => t !== '—' && !/^yok\.?$/i.test(t.trim()));
+    return [
+      check.length > 0 && h('div', { className: 'warn-box' }, h('b', {}, 'Kontrol edilmesi gereken iddialar: '), check.join(', ')),
+      copyField('copy.title', 'Başlık', p.name, c.title, { limit: 90 }),
+      copyField('copy.short', 'Kısa açıklama', list(p.specs).map(plain).join('\n'), c.short, { limit: 300 }),
+      copyField('copy.faqA.q', 'SSS sorusu', qa?.q && plain(qa.q), c.faqA?.q, faqOpts()),
+      copyField('copy.faqA.a', 'SSS cevabı', qa?.a && plain(qa.a), c.faqA?.a, faqOpts()),
+    ];
+  }, { loading: job?.status === 'running' });
+}
+
+async function approveField(field, value, button) {
+  if (!value.trim()) return notify('Onaylanamadı', 'Boş metin onaylanamaz.');
+  button.disabled = true;
+  notify();
+  try {
+    job.approved = (await adminPost(`/api/kit/${jobId}/approve`, { field, value: value.trim() })).approved;
+    if (editing === field) editing = null;
+    delete drafts[field];
+    rejected.delete(field);
+    sessionStorage.setItem(rejectKey, JSON.stringify([...rejected]));
+    drawCopy();
+    drawFix();
+  } catch (e) {
+    button.disabled = false;
+    if (e.code === 401) authFailed(); else notify('Onaylanamadı', e.message);
+  }
+}
+
+/* ---------- Satış Kiti: müşteri sesinden aksiyonlar ---------- */
+function fixType(action) {
+  const t = plain(action).toLocaleLowerCase('tr');
+  if (/sss|soru|cevap|cevab/.test(t)) return 'SSS';
+  if (/başlık|başlığ/.test(t)) return 'Başlık';
+  return /görsel|fotoğraf|sahne|video/.test(t) ? 'Görsel' : 'Açıklama';
+}
+
+function fixRow({ f, i, hit }) {
+  const [tone, kind, name] = !hit ? ['', 'idea', 'Öneri'] : hit.kind === 'minus' ? ['neg', 'alert', 'Şikâyet'] : ['accent', 'ask', 'Soru'];
+  const [level, levelTone] = hit?.n >= 10 ? ['Yüksek', 'neg'] : hit?.n >= 4 ? ['Orta', 'warn'] : ['Düşük', ''];
+  const approved = job.approved?.[`fix:${i}`] != null;
+  return h('li', {},
+    h('span', { className: `kind ${tone}`, role: 'img', title: name, 'aria-label': name }, icon(kind)),
+    h('div', {}, h('div', { className: 'label' }, hit ? 'Müşteri ne diyor' : 'Konu'), h('b', {}, hit ? `“${hit.t}”` : plain(f.issue)),
+      hit && h('div', { className: 'chips' }, hit.n != null && chip(`${hit.n} yorum`), sourceIcon(hit.src))),
+    h('span', { className: 'arrow', 'aria-hidden': 'true' }, '→'),
+    h('div', {}, h('div', { className: 'label' }, 'TONY aksiyonu'), plain(f.action)),
+    h('div', { className: 'chips end' }, chip(fixType(f.action), 'accent'), hit && chip(`Öncelik: ${level}`, levelTone),
+      approved ? chip('Onaylandı', 'pos') : token && f.action && btn('Uygula', (e) => approveField(`fix:${i}`, plain(f.action), e.currentTarget), 'sm no-pdf')));
+}
+
+function fixView() {
+  const rows = (Array.isArray(job.fix) ? job.fix : []).map((f, i) => ({ f, i })).filter((x) => x.f)
+    .map((x) => ({ ...x, hit: voiceMatch(x.f.issue, ['minus', 'faq'])[0] }));
+  const backed = rows.filter((x) => x.hit).sort((a, b) => (b.hit.n ?? 0) - (a.hit.n ?? 0));
+  const others = rows.filter((x) => !x.hit);
+  return [
+    backed.length ? h('ul', {}, backed.map(fixRow)) : h('p', { className: 'muted' }, 'Müşteri yorumuna dayanan aksiyon yok'),
+    others.length > 0 && h('details', { open: othersOpen, ontoggle: (e) => { othersOpen = e.target.open; } },
+      h('summary', {}, `Diğer öneriler (${others.length})`), h('ul', {}, others.map(fixRow))),
+  ];
+}
+
+function drawFix() {
+  draw('fix', job?.fix && { f: job.fix, v: job.voice, a: job.approved, admin: !!token }, fixView, { loading: job?.status === 'running' });
+}
+
+/* ---------- Satış Kiti: çizim ve yoklama ---------- */
+function render() {
+  const loading = job.status === 'running';
+  list(job.trace).forEach((t, i) => { if (!seen.has(i)) seen.set(i, Date.now()); });
+  setStatus(job.status === 'done' ? 'done' : job.status === 'error' ? 'error' : 'running');
+  if (originUrl() && !$('url').value) $('url').value = originUrl();
+  draw('product', job.product && { p: job.product, i: job.image, s: job.status, u: originUrl() }, productView, { loading });
+  draw('kpis', job.product && { p: job.product, m: job.market, s: job.status, t: list(job.trace).map((t) => t.step) }, kpiView, { loading });
+  draw('market', job.market && { m: job.market, p: job.product }, marketView, { loading });
+  draw('voice', job.voice, voiceView, { loading });
+  draw('trace', list(job.trace).length ? job.trace : null, traceView, { loading });
+  draw('image', job.image || mediaEnded() ? { i: job.image, v: job.video?.status, n: job.product?.name } : null, imageView, { loading: true, big: true });
+  draw('video', job.video && { v: job.video, i: job.image, p: job.product?.img }, videoView, { loading });
+  drawCopy();
+  drawFix();
+  tick();
+}
+
+async function poll(started = Date.now(), fails = 0) {
   try {
     job = await api(`/api/kit/${jobId}`);
+    fails = 0;
     render();
-    if (job.status === 'error') $('msg').textContent = 'Kit tamamlanamadı. Ayrıntı için ajan izine bakın.';
-    if (job.status !== 'running' && ['done', 'error', 'skipped'].includes(job.video?.status)) return;
+    if (job.status === 'error') notify('Kit tamamlanamadı', 'Ayrıntı için ajan izine bakın.', originUrl() && (() => create(originUrl())));
+    if (job.status !== 'running' && mediaEnded()) return;
   } catch (e) {
-    if (e.code === 404) { $('msg').textContent = e.message; return; }
     console.error(e);
+    if (e.code === 404) {
+      job = null;
+      setStatus('error');
+      showTab('kit');
+      notify('Kit bulunamadı', 'Link eski olabilir. Ürünü yeniden analiz edin.');
+      return;
+    }
+    if (++fails >= 3) {
+      setStatus('error');
+      notify('Sunucuya ulaşılamıyor', e.message, () => { notify(); poll(); });
+      return;
+    }
   }
-  if (Date.now() - started < MAX_POLL_MS) setTimeout(poll, POLL_MS, started);
-  else $('msg').textContent = 'İşlem çok uzun sürdü. Sayfayı yenileyin.';
+  if (Date.now() - started < MAX_POLL_MS) setTimeout(poll, POLL_MS, started, fails);
+  else notify('İşlem çok uzun sürdü', 'Durumu yeniden sorgulayabilirsiniz.', () => { notify(); poll(); });
 }
 
-$('samples').append(...SAMPLES.map(([name, value]) => h('option', { value }, name)));
-$('samples').onchange = (e) => { if (e.target.value) $('url').value = e.target.value; };
+/* ---------- Canlı: hesaplar ---------- */
+const sum = (days, k) => days.reduce((t, d) => t + (Number(d[k]) || 0), 0);
+const ratio = (days, a, b) => (sum(days, b) ? (sum(days, a) / sum(days, b)) * 100 : 0);
+const daily = () => list(live?.behavior?.daily);
+const change = (now, before) => (before ? ((now - before) / before) * 100 : null);
 
-$('create').onsubmit = async (e) => {
-  e.preventDefault();
-  $('go').disabled = true;
-  $('msg').textContent = '';
-  try {
-    const r = await post('/api/kit', { url: $('url').value.trim() });
-    location.href = `/kit/${r.jobId}${wantsAdmin ? '?admin=1' : ''}`;
-  } catch (err) {
-    $('msg').textContent = err.message;
-    $('go').disabled = false;
+function dayLabel(v) {
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? plain(v) : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+}
+
+function deltaEl(value, upIsGood = true) {
+  if (value == null) return h('span', {}, '—');
+  const tone = Math.abs(value) < 0.05 ? '' : (value > 0) === upIsGood ? 'pos' : 'neg';
+  return h('span', { className: `delta ${tone}` }, `${value > 0 ? '▲' : value < 0 ? '▼' : ''} ${pct(Math.abs(value), 1)}`);
+}
+
+/* ---------- Canlı: KPI ---------- */
+function sparkline(values) {
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const pts = values.map((v, i) => `${(i / Math.max(values.length - 1, 1)) * 100},${hi > lo ? 29 - ((v - lo) / (hi - lo)) * 26 : 16}`).join(' ');
+  return s('svg', { class: 'spark', viewBox: '0 0 100 32', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    s('polyline', { points: pts, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }));
+}
+
+function liveKpiView() {
+  const days = daily();
+  const before = days.slice(0, -RECENT), after = days.slice(-RECENT);
+  const card = (label, calc, total, fmt, good) => kpi(label, count(total, fmt),
+    [deltaEl(change(calc(after), calc(before)), good), ' son 5 gün / önceki 9 gün'], sparkline(days.map((d) => calc([d]))));
+  const avg = (k) => (ds) => (ds.length ? sum(ds, k) / ds.length : 0);
+  const rate = (a, b) => (ds) => ratio(ds, a, b);
+  return [
+    card('Görüntüleme', avg('views'), sum(days, 'views'), (n) => nf(n), true),
+    card('Sepete ekleme', avg('addToCart'), sum(days, 'addToCart'), (n) => nf(n), true),
+    card('Dönüşüm', rate('purchases', 'views'), ratio(days, 'purchases', 'views'), (n) => pct(n), true),
+    card('Sepet terk', rate('cartAbandon', 'addToCart'), ratio(days, 'cartAbandon', 'addToCart'), (n) => pct(n, 1), false),
+  ];
+}
+
+/* ---------- Canlı: grafik ---------- */
+let chartObserver = null;
+
+function chartView() {
+  const days = daily();
+  if (days.length < 2) return h('p', { className: 'blank' }, 'Veri yok');
+  const conv = days.map((d) => ratio([d], 'purchases', 'views'));
+  const dropped = ratio(days.slice(-RECENT), 'purchases', 'views') < ratio(days.slice(0, -RECENT), 'purchases', 'views');
+  const box = h('div', { className: 'chart', tabIndex: 0, role: 'img', 'aria-label': `14 günlük görüntüleme ve dönüşüm grafiği. ${days.map((d, i) => `${dayLabel(d.date)}: ${nf(d.views)} görüntüleme, ${pct(conv[i])} dönüşüm`).join('; ')}` });
+  const tip = h('div', { className: 'tip', hidden: true });
+  const H = 280, L = 48, R = 48, T = 24, B = 28;
+  const nice = (v) => { const p = 10 ** Math.floor(Math.log10(v || 1)); return [1, 2, 3, 4, 5, 6, 8, 10].map((k) => k * p).find((k) => k >= v) || 1; };
+  const maxV = nice(Math.max(...days.map((d) => Number(d.views) || 0)));
+  const maxC = nice(Math.max(...conv));
+  let x = null, cursor = null, active = -1;
+
+  const paint = (W) => {
+    if (W < 160) return;
+    const step = (W - L - R) / (days.length - 1);
+    x = (i) => L + i * step;
+    const y = (v, max) => H - B - (v / max) * (H - T - B);
+    const line = (vals, max) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v, max)}`).join('');
+    const views = line(days.map((d) => Number(d.views) || 0), maxV);
+    const bandX = x(Math.max(days.length - RECENT, 0)) - step / 2;
+    const every = Math.ceil(56 / step);
+    cursor = s('line', { y1: T, y2: H - B, stroke: 'var(--text-2)', 'stroke-width': 1, visibility: 'hidden' });
+    box.replaceChildren(s('svg', { width: W, height: H, 'aria-hidden': 'true' },
+      s('rect', { x: bandX, y: T, width: W - R - bandX, height: H - T - B, fill: 'var(--text)', opacity: 0.04 }),
+      s('text', { x: W - R - 4, y: T - 8, 'text-anchor': 'end' }, dropped ? 'düşüş dönemi' : 'son 5 gün'),
+      [0, 0.25, 0.5, 0.75, 1].map((f) => [
+        s('line', { x1: L, x2: W - R, y1: y(f, 1), y2: y(f, 1), stroke: 'var(--line)' }),
+        s('text', { x: L - 8, y: y(f, 1) + 4, 'text-anchor': 'end' }, nf(maxV * f)),
+        s('text', { x: W - R + 8, y: y(f, 1) + 4 }, pct(maxC * f, 2)),
+      ]),
+      s('path', { d: `${views}L${x(days.length - 1)},${H - B}L${L},${H - B}Z`, fill: 'var(--accent)', opacity: 0.1 }),
+      s('path', { d: views, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }),
+      s('path', { d: line(conv, maxC), fill: 'none', stroke: 'var(--text)', 'stroke-width': 2, 'stroke-linejoin': 'round' }),
+      days.map((d, i) => i % every === 0 && s('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, dayLabel(d.date))),
+      cursor), tip);
+    if (active >= 0) point(active);
+  };
+
+  const point = (i) => {
+    if (!x) return;
+    active = Math.max(0, Math.min(days.length - 1, i));
+    const px = x(active);
+    cursor.setAttribute('x1', px);
+    cursor.setAttribute('x2', px);
+    cursor.setAttribute('visibility', 'visible');
+    tip.hidden = false;
+    tip.replaceChildren(h('b', {}, dayLabel(days[active].date)), h('div', {}, `Görüntüleme: ${nf(days[active].views)}`), h('div', {}, `Dönüşüm: ${pct(conv[active])}`));
+    const right = px > box.clientWidth / 2;
+    tip.style.left = right ? 'auto' : `${px + 12}px`;
+    tip.style.right = right ? `${box.clientWidth - px + 12}px` : 'auto';
+  };
+  const leave = () => { active = -1; tip.hidden = true; cursor?.setAttribute('visibility', 'hidden'); };
+
+  box.onpointermove = (e) => {
+    const r = box.getBoundingClientRect();
+    point(Math.round(((e.clientX - r.left - L) / (r.width - L - R)) * (days.length - 1)));
+  };
+  box.onpointerleave = leave;
+  box.onblur = leave;
+  box.onkeydown = (e) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!move) return;
+    e.preventDefault();
+    point(active < 0 ? days.length - 1 : active + move);
+  };
+  chartObserver?.disconnect();
+  chartObserver = new ResizeObserver(([entry]) => paint(entry.contentRect.width));
+  chartObserver.observe(box);
+  return [h('div', { className: 'legend' }, h('span', {}, h('i'), 'Görüntüleme (sol eksen)'), h('span', {}, h('i', { className: 'b' }), 'Dönüşüm % (sağ eksen)')), box];
+}
+
+/* ---------- Canlı: huni, sinyal, arama ---------- */
+function funnelView() {
+  const steps = [['Görüntüleme', 'views'], ['Sepet', 'addToCart'], ['Satın alma', 'purchases']].map(([t, k]) => [t, sum(daily(), k)]);
+  const top = steps[0][1] || 1;
+  return steps.flatMap(([t, n], i) => [
+    i > 0 && h('li', { className: 'step' }, `↓ ${pct(steps[i - 1][1] ? (n / steps[i - 1][1]) * 100 : 0, 1)} geçiş`),
+    h('li', {}, h('span', {}, t), h('div', { className: 'track' }, h('i', { style: `width:${Math.min((n / top) * 100, 100)}%` })), h('b', { className: 'r' }, nf(n))),
+  ]);
+}
+
+function metricText(m) {
+  if (!m) return '';
+  const v = typeof m.value === 'number' ? nf(m.value, 2) : plain(m.value);
+  return `${plain(m.name)}: ${m.unit === '%' ? `%${v}` : `${v} ${m.unit ?? ''}`}`;
+}
+
+function signalsView() {
+  const items = list(live.signals);
+  if (!items.length) return h('li', { className: 'muted' }, 'Sinyal yok');
+  return items.map((x) => {
+    const [tone, text] = SEVERITY[x.severity] || SEVERITY[1];
+    return h('li', {},
+      h('div', { className: 'title' }, h('span', { className: `dot ${tone}`, title: text }), h('span', { className: 'sr' }, `${text}: `), SIGNALS[x.type] || x.type),
+      h('p', { className: 'muted' }, metricText(x.metric)),
+      h('div', { className: 'chips' }, list(x.evidence).map((e) => h('span', { className: 'chip' },
+        h('span', {}, `${plain(e.label)}: ${typeof e.value === 'number' ? nf(e.value, 2) : plain(e.value)}`), e.src && h('span', {}, '· ', link(e.src))))));
+  });
+}
+
+function searchesView() {
+  const items = list(live.behavior?.searches);
+  if (!items.length) return h('p', { className: 'muted' }, 'Arama kaydı yok');
+  return h('table', {},
+    h('thead', {}, h('tr', {}, h('th', {}, 'Terim'), h('th', { className: 'r' }, 'Arama'), h('th', { className: 'r' }, 'Sonuç'))),
+    h('tbody', {}, items.map((x) => h('tr', {}, h('td', {}, plain(x.term)), h('td', { className: 'r' }, nf(x.count)),
+      h('td', { className: 'r' }, chip(`${x.resultCount} sonuç`, `nowrap ${x.resultCount === 0 ? 'neg' : x.resultCount === 1 ? 'warn' : ''}`))))));
+}
+
+/* ---------- Canlı: aksiyonlar ---------- */
+function dumbbell(label, before, after, fmt) {
+  if (typeof before !== 'number' || typeof after !== 'number') return null;
+  const lo = Math.min(before, after) * 0.8, hi = Math.max(before, after) * 1.1 || 1;
+  const at = (v) => ((v - lo) / (hi - lo)) * 100;
+  const down = after < before ? 'down' : '';
+  return h('div', {},
+    h('div', { className: 'between' }, h('span', { className: 'label' }, label), deltaEl(change(after, before))),
+    h('div', { className: 'bell', 'aria-hidden': 'true' },
+      h('i', { className: down, style: `left:${at(Math.min(before, after))}%;width:${Math.abs(at(after) - at(before))}%` }),
+      h('u', { style: `left:${at(before)}%` }), h('u', { className: `after ${down}`, style: `left:${at(after)}%` })),
+    h('div', { className: 'between muted' }, h('span', {}, `Önce ${fmt(before)}`), h('span', {}, `Sonra ${fmt(after)}`)));
+}
+
+function sentView(entry) {
+  const r = entry.result ?? {};
+  const pair = Object.values(r).filter((v) => v && typeof v === 'object' && 'conversion' in v);
+  const before = r.before ?? pair[0], after = r.after ?? pair[1];
+  return h('div', { className: 'sent' },
+    h('div', { className: 'chips' }, chip("CMS'e gönderildi", 'pos'), entry.mode && chip(`Mod: ${plain(entry.mode)}`), chip('Simüle sonuç', 'warn')),
+    before && after && [
+      dumbbell('Dönüşüm', before.conversion, after.conversion, (n) => pct(n)),
+      dumbbell('Gelir', before.revenue, after.revenue, money),
+    ]);
+}
+
+function actionCard(a) {
+  const [type, tone] = ACTION_TYPES[a.type] || [a.type, ''];
+  const entry = list(live.applied).find((x) => x.actionId === a.id);
+  const signals = list(live.signals);
+  const value = (v) => (a.type === 'price' && /price|fiyat/i.test(a.change?.field) && toNum(v) != null ? money(v) : plain(v));
+  const sending = busy.has(a.id);
+  const send = token && !entry && btn([], () => applyAction(a.id), 'primary');
+  if (send) {
+    send.disabled = sending;
+    send.append(...flat([sending && h('span', { className: 'spin' }), sending ? 'Gönderiliyor' : "Onayla ve CMS'e gönder"]));
   }
-};
-window.addEventListener('pageshow', () => { $('go').disabled = false; });
+  return h('article', { className: 'action' },
+    h('div', { className: 'chips' }, chip(type, tone)),
+    h('h3', { className: 'name' }, plain(a.title)),
+    a.why && h('p', { className: 'muted' }, plain(a.why)),
+    h('div', { className: 'chips' }, list(a.evidence).map((id) => {
+      const sig = signals.find((x) => x.id === id);
+      return chip(sig ? `${SIGNALS[sig.type] || sig.type} · ${metricText(sig.metric)}` : plain(id));
+    })),
+    h('div', { className: 'change' },
+      h('div', {}, h('div', { className: 'label' }, 'Önce'), value(a.change?.from)), h('span', { 'aria-hidden': 'true' }, '→'),
+      h('div', { className: 'to' }, h('div', { className: 'label' }, 'Sonra'), value(a.change?.to))),
+    a.impact && h('div', { className: 'impact' }, h('b', {}, plain(a.impact.est)),
+      h('span', { className: 'muted' }, `tahmini ${METRICS[a.impact.metric] || 'etki'}`),
+      a.impact.confidence && chip(`Güven: ${a.impact.confidence}`, { yüksek: 'pos', orta: 'warn' }[a.impact.confidence])),
+    a.risk && h('p', { className: 'muted' }, `Risk: ${plain(a.risk)}`),
+    actionErrors[a.id] && h('p', { className: 'warn-box', role: 'alert', style: 'margin:0' }, actionErrors[a.id]),
+    send, entry && sentView(entry));
+}
 
-$('login').onsubmit = (e) => {
-  e.preventDefault();
-  token = $('token').value.trim();
-  if (!token) return;
-  sessionStorage.setItem('tonyToken', token);
-  $('token').value = '';
-  $('login').hidden = true;
-  $('msg').textContent = '';
-  if (job) drawCopy();
-};
+function drawActions() {
+  const data = live && { a: live.actions, s: live.signals, d: live.applied, e: live.actionsError, admin: !!token, busy: [...busy], err: actionErrors };
+  draw('actions', data, () => {
+    const items = list(live.actions);
+    return items.length ? h('div', { className: 'actions' }, items.map(actionCard)) : h('p', { className: 'blank' }, live.actionsError || 'Önerilen aksiyon yok');
+  }, { loading: !live });
+  $('export').disabled = !list(live?.applied).length;
+}
 
-$('pdf').onclick = async () => {
-  if (!window.html2pdf) { $('msg').textContent = 'PDF kütüphanesi yüklenemedi.'; return; }
+async function applyAction(id) {
+  busy.add(id);
+  delete actionErrors[id];
+  drawActions();
+  try {
+    live.applied = (await adminPost(`/api/kit/${jobId}/actions/${encodeURIComponent(id)}/approve`, {})).applied;
+  } catch (e) {
+    if (e.code === 401) authFailed(); else actionErrors[id] = e.message;
+  } finally {
+    busy.delete(id);
+    drawActions();
+  }
+}
+
+/* ---------- Canlı: çizim ve yoklama ---------- */
+function renderLive() {
+  const b = live?.behavior;
+  const opt = { loading: !live };
+  draw('liveKpis', b?.daily, liveKpiView, opt);
+  draw('chart', b?.daily, chartView, { ...opt, big: true });
+  draw('funnel', b?.daily, funnelView, opt);
+  draw('signals', live?.signals, signalsView, opt);
+  draw('searches', b?.searches, searchesView, opt);
+  drawActions();
+}
+
+async function pollLive() {
+  clearTimeout(liveTimer);
+  if (liveLoading || tab !== 'live' || !job) return;
+  if (job.status === 'error') {
+    $('liveGrid').hidden = true;
+    notify('Canlı veri hazırlanamadı', 'Satış kiti tamamlanmadığı için bu bölüm açılamıyor.', null, 'liveNotice');
+    return;
+  }
+  renderLive();
+  if (job.status === 'done' && !document.hidden) {
+    liveLoading = true;
+    try {
+      const next = await api(`/api/kit/${jobId}/live`);
+      if (live && list(live.applied).length > list(next.applied).length) next.applied = live.applied;
+      live = next;
+      notify(null, null, null, 'liveNotice');
+      renderLive();
+    } catch (e) {
+      console.error(e);
+      if (e.code !== 409) {
+        notify('Canlı veri alınamadı', e.message, () => { notify(null, null, null, 'liveNotice'); pollLive(); }, 'liveNotice');
+        return;
+      }
+    } finally {
+      liveLoading = false;
+    }
+  }
+  liveTimer = setTimeout(pollLive, LIVE_MS);
+}
+
+/* ---------- PDF ---------- */
+async function savePdf() {
+  if (!window.html2pdf) return notify('PDF oluşturulamadı', 'PDF kütüphanesi yüklenemedi.');
   const kit = $('kit');
-  $('pdf').disabled = true;
+  const button = $('pdf');
+  const closed = [...kit.querySelectorAll('details:not([open])')];
+  button.disabled = true;
+  closed.forEach((d) => { d.open = true; });
   kit.classList.add('pdf');
   try {
     const name = (job.product?.name || 'urun').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60);
@@ -424,25 +1272,69 @@ $('pdf').onclick = async () => {
       margin: 10,
       filename: `satis-kiti-${name}.pdf`,
       image: { type: 'jpeg', quality: 0.92 },
-      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'li', 'img', 'h2', 'h3'] },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.card', '.kpis', '.copy-row', 'tr', 'li', 'img'] },
     }).from(kit).save();
   } catch (e) {
     console.error(e);
-    $('msg').textContent = 'PDF oluşturulamadı.';
+    notify('PDF oluşturulamadı', 'Yeniden deneyin.', () => { notify(); savePdf(); });
   } finally {
     kit.classList.remove('pdf');
-    $('pdf').disabled = false;
+    closed.forEach((d) => { d.open = false; });
+    button.disabled = false;
   }
-};
-
-if (jobId) {
-  $('login').hidden = !wantsAdmin || !!token;
-  poll();
-} else {
-  $('create').hidden = false;
 }
+
+/* ---------- Başlangıç ---------- */
+async function create(url) {
+  $('url').value = url;
+  $('go').disabled = true;
+  notify();
+  setStatus('running');
+  try {
+    const r = await post('/api/kit', { url });
+    location.href = `/kit/${r.jobId}${wantsAdmin ? '?admin=1' : ''}`;
+  } catch (e) {
+    $('go').disabled = false;
+    setStatus('error');
+    if (e.code === 429) notify('Saatlik analiz limiti doldu', 'Bu bağlantıdan saatlik analiz hakkı kullanıldı. Bir süre sonra yeniden deneyin.', () => create(url));
+    else notify('Analiz başlatılamadı', e.message, () => create(url));
+  }
+}
+
+for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon, el.dataset.icon === 'link' ? 16 : 20));
+for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => showTab(b.dataset.tab);
+$('samples').append(...SAMPLES.map(([name, value]) => h('option', { value }, name)));
+$('samples').onchange = (e) => { if (e.target.value) $('url').value = e.target.value; };
+$('emptySamples').append(...SAMPLES.slice(0, 3).map(([name, url]) => btn(name, () => create(url), 'sm')));
+$('create').onsubmit = (e) => { e.preventDefault(); create($('url').value.trim()); };
+$('export').onclick = () => window.open(`/api/kit/${jobId}/export`, '_blank', 'noopener');
+$('login').onsubmit = (e) => {
+  e.preventDefault();
+  token = $('token').value.trim();
+  if (!token) return;
+  sessionStorage.setItem('tonyToken', token);
+  $('token').value = '';
+  notify();
+  adminState();
+  drawCopy();
+  drawFix();
+  if (live) drawActions();
+};
+window.addEventListener('pageshow', (e) => {
+  $('go').disabled = false;
+  if (e.persisted && !job) setStatus('idle');
+});
+
+adminState();
+setStatus(job ? 'running' : 'idle');
+if (job) {
+  render();
+  poll();
+  setInterval(tick, 1000);
+}
+showTab(tab);
 </script>
 </body>
 </html>

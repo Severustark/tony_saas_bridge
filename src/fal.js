@@ -30,6 +30,7 @@ export function startImage(imageUrl, scene, mock) {
 }
 
 export function startVideo(imageUrl, mock) {
+  if (!mock && enabled() && !/^https:\/\//i.test(imageUrl)) throw new Error('fal video: https görsel URL gerekli');
   return submit('video', { image_url: imageUrl, prompt: VIDEO_PROMPT, duration: process.env.FAL_VIDEO_DURATION || '6' }, null, mock);
 }
 
